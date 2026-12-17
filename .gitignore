@@ -1,0 +1,24 @@
+# Secrets — never commit (public repository)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Internal documents (spec & prompts stay private)
+*.docx
+*.pdf
+
+# Dependencies & builds
+node_modules/
+.expo/
+dist/
+build/
+.next/
+coverage/
+*.log
+.DS_Store
+supabase/.temp/
+
+# Local-only folder (plans, internal notes) — never pushed
+prive/
