@@ -1,0 +1,21 @@
+{
+  "name": "cacao-profit",
+  "private": true,
+  "version": "0.1.0",
+  "description": "CACAO PROFIT — SaaS mobile de gestion du commerce du cacao (KING TECH SOLUTIONS)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "mobile": "npm run start --workspace apps/mobile",
+    "test:db": "node scripts/test-db.mjs",
+    "test:e2e": "node scripts/test-e2e.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,42 @@
+#!/usr/bin/env node
+/**
+ * Lance les tests SQL de supabase/tests sur le projet Supabase lié.
+ * Chaque fichier se termine par une exception « TESTS_OK » qui annule
+ * toutes les données créées : le test ne laisse aucune trace dans la base.
+ * Usage : npm run test:db
+ */
+import { execFileSync } from 'node:child_process';
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+const dir = join(import.meta.dirname, '..', 'supabase', 'tests');
+const files = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort();
+let failures = 0;
+
+for (const file of files) {
+  let output = '';
+  try {
+    output = execFileSync(
+      'supabase',
+      ['db', 'query', '--remote', '--yes', '-f', join(dir, file), '--agent', 'no'],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], shell: process.platform === 'win32' },
+    );
+  } catch (e) {
+    output = `${e.stdout ?? ''}${e.stderr ?? ''}`;
+  }
+  const ok = output.match(/TESTS_OK \((\d+)\) :: ([^"]*)/);
+  if (ok) {
+    console.log(`✔ ${file} — ${ok[1]} vérifications réussies`);
+    // Le CLI Supabase peut tronquer les messages longs : le nombre ci-dessus fait foi.
+    for (const name of ok[2].split(' | ')) {
+      const clean = name.split(/\r?\n|\\n/)[0].trim();
+      if (clean) console.log(`    ✔ ${clean}`);
+    }
+  } else {
+    failures++;
+    const err = output.match(/ERROR:\s+(.*?)(\\n|")/);
+    console.error(`✘ ${file} — ${err ? err[1] : output.trim().slice(-500)}`);
+  }
+}
+
+process.exit(failures ? 1 : 0);

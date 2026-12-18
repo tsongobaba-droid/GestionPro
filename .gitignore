@@ -22,3 +22,8 @@ supabase/.temp/
 
 # Local-only folder (plans, internal notes) — never pushed
 prive/
+
+# Outils locaux (éditeur, assistants) — non nécessaires au SaaS
+.vscode/
+.claude/
+AGENTS.md
