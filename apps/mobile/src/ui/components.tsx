@@ -5,6 +5,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  Switch,
   TextInput,
   View,
   type TextInputProps,
@@ -161,7 +162,96 @@ export function Loading() {
   );
 }
 
+type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
+const TONES: Record<Tone, [string, string]> = {
+  neutral: [colors.cream, colors.muted],
+  success: [colors.greenLight, colors.green],
+  warning: [colors.warningLight, colors.warning],
+  danger: [colors.dangerLight, colors.danger],
+  info: [colors.infoLight, colors.info],
+};
+
+/** Petite étiquette de statut (Actif, Désactivé, En attente…). */
+export function Tag({ label, tone = 'neutral' }: { label: string; tone?: Tone }) {
+  const [bg, fg] = TONES[tone];
+  return (
+    <View style={[styles.tag, { backgroundColor: bg }]}>
+      <Text style={{ color: fg, fontSize: 12, fontWeight: '700' }}>{label}</Text>
+    </View>
+  );
+}
+
+/** Ligne de liste cliquable : titre, sous-titre, élément à droite. */
+export function ListItem(props: { title: string; subtitle?: string | null; right?: ReactNode; onPress?: () => void }) {
+  const body = (
+    <View style={styles.listItem}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ color: colors.text, fontWeight: '600', fontSize: 15 }}>{props.title}</Text>
+        {props.subtitle ? <Text style={styles.muted}>{props.subtitle}</Text> : null}
+      </View>
+      {props.right}
+      {props.onPress ? <Text style={{ color: colors.muted, fontSize: 18 }}>›</Text> : null}
+    </View>
+  );
+  if (!props.onPress) return body;
+  return (
+    <Pressable accessibilityRole="button" onPress={props.onPress} style={({ pressed }) => pressed && { opacity: 0.6 }}>
+      {body}
+    </Pressable>
+  );
+}
+
+/** Interrupteur avec libellé (permissions, options). */
+export function Toggle(props: { label: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean; hint?: string }) {
+  return (
+    <View style={[styles.listItem, props.disabled && { opacity: 0.5 }]}>
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: colors.text }}>{props.label}</Text>
+        {props.hint ? <Text style={[styles.muted, { fontSize: 12 }]}>{props.hint}</Text> : null}
+      </View>
+      <Switch value={props.value} onValueChange={props.onChange} disabled={props.disabled}
+              trackColor={{ true: colors.green, false: colors.border }} thumbColor={colors.white} />
+    </View>
+  );
+}
+
+/** Tuile chiffrée du tableau de bord. */
+export function Stat(props: { label: string; value: string; tone?: Tone; onPress?: () => void }) {
+  const [bg, fg] = TONES[props.tone ?? 'neutral'];
+  return (
+    <Pressable onPress={props.onPress} disabled={!props.onPress} style={[styles.stat, { backgroundColor: bg }]}>
+      <Text style={{ color: fg, fontSize: 20, fontWeight: '800' }}>{props.value}</Text>
+      <Text style={{ color: colors.text, fontSize: 13 }}>{props.label}</Text>
+    </Pressable>
+  );
+}
+
+export function StatRow({ children }: { children: ReactNode }) {
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>{children}</View>;
+}
+
+export function Subtitle({ children }: { children: ReactNode }) {
+  return <Text style={{ fontSize: 16, fontWeight: '700', color: colors.text, marginTop: spacing.sm }}>{children}</Text>;
+}
+
+/** Bandeau standard des écrans de gestion qui nécessitent Internet. */
+export function OnlineOnly() {
+  const { isOnline } = useSync();
+  if (isOnline) return null;
+  return (
+    <Banner kind="warning">
+      Cette action nécessite une connexion Internet. Les informations affichées peuvent dater de la dernière synchronisation.
+    </Banner>
+  );
+}
+
 const styles = StyleSheet.create({
+  tag: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, alignSelf: 'flex-start' },
+  listItem: {
+    flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border,
+  },
+  stat: { flexGrow: 1, flexBasis: '45%', borderRadius: radius.md, padding: spacing.md, gap: 2 },
   screen: { flex: 1, backgroundColor: colors.cream },
   content: { padding: spacing.lg, gap: spacing.md },
   title: { fontSize: 22, fontWeight: '700', color: colors.cacao },

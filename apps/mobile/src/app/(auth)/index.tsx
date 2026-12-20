@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text } from 'react-native';
-import { authErrorMessage, validateEmail } from '../../auth/validation';
+import { loginEmailFromIdentifier } from '@cacao/core';
+import { authErrorMessage } from '../../auth/validation';
 import { t } from '../../i18n';
 import { supabase } from '../../lib/supabase';
 import { Banner, Button, Card, Field, Muted, Screen, Title } from '../../ui/components';
@@ -16,12 +17,16 @@ export default function SignInScreen() {
   const [busy, setBusy] = useState(false);
 
   async function submit() {
-    const e = { email: validateEmail(email), password: password ? null : tr.common.required };
+    const login = loginEmailFromIdentifier(email);
+    const e = {
+      email: !email.trim() ? tr.common.required : login ? null : tr.identity.invalidIdentifier,
+      password: password ? null : tr.common.required,
+    };
     setErrors(e);
     if (e.email || e.password) return;
     setBusy(true);
     setError(null);
-    const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    const { error: err } = await supabase.auth.signInWithPassword({ email: login ?? '', password });
     setBusy(false);
     if (err) setError(authErrorMessage(err.message));
     // En cas de succès, la navigation change automatiquement (garde de session).
@@ -34,8 +39,8 @@ export default function SignInScreen() {
       <Card>
         <Title>{tr.auth.signInTitle}</Title>
         {error ? <Banner kind="error">{error}</Banner> : null}
-        <Field label={tr.auth.email} value={email} onChangeText={setEmail} autoCapitalize="none"
-               keyboardType="email-address" autoComplete="email" error={errors.email} />
+        <Field label={tr.identity.identifier} placeholder={tr.identity.identifierHint} value={email} onChangeText={setEmail}
+               autoCapitalize="none" keyboardType="email-address" autoComplete="username" error={errors.email} />
         <Field label={tr.auth.password} value={password} onChangeText={setPassword} secureTextEntry
                autoComplete="password" error={errors.password} />
         <Button label={tr.auth.signIn} onPress={submit} loading={busy} />

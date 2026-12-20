@@ -8,10 +8,11 @@ import { Loading } from '../ui/components';
 import { colors } from '../ui/theme';
 
 function RootNavigator() {
-  const { loading, session, active } = useSession();
+  const { loading, session, active, mustChangePassword } = useSession();
   if (loading) return <Loading />;
   const signedIn = !!session;
   const hasCompany = !!active;
+  const ready = signedIn && !mustChangePassword;
   return (
     <Stack
       screenOptions={{
@@ -25,12 +26,16 @@ function RootNavigator() {
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       </Stack.Protected>
-      {/* Connecté sans entreprise : création de l'espace */}
-      <Stack.Protected guard={signedIn && !hasCompany}>
+      {/* Mot de passe provisoire : à remplacer avant tout */}
+      <Stack.Protected guard={signedIn && mustChangePassword}>
+        <Stack.Screen name="changer-mot-de-passe" options={{ title: 'CACAO PROFIT' }} />
+      </Stack.Protected>
+      {/* Connecté sans entreprise : création de l'espace ou invitation */}
+      <Stack.Protected guard={ready && !hasCompany}>
         <Stack.Screen name="creer-entreprise" options={{ title: 'CACAO PROFIT' }} />
       </Stack.Protected>
       {/* Connecté avec entreprise : application */}
-      <Stack.Protected guard={signedIn && hasCompany}>
+      <Stack.Protected guard={ready && hasCompany}>
         <Stack.Screen name="(app)" options={{ headerShown: false }} />
       </Stack.Protected>
     </Stack>

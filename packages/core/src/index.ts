@@ -7,3 +7,7 @@ export * from './ids/ids';
 export * from './sync/types';
 export * from './sync/engine';
 export * from './sync/memory-store';
+export * from './identity/login';
+export * from './permissions/catalog';
+export * from './budgets/budget';
+export * from './pricing/price-rules';

@@ -1,3 +1,4 @@
+import { isPhoneLogin, loginEmailFromIdentifier } from '@cacao/core';
 import { useState } from 'react';
 import { authErrorMessage, validateEmail } from '../../auth/validation';
 import { t } from '../../i18n';
@@ -13,6 +14,8 @@ export default function ResetPasswordScreen() {
   const [busy, setBusy] = useState(false);
 
   async function submit() {
+    const login = loginEmailFromIdentifier(email);
+    if (login && isPhoneLogin(login)) return setFieldError(tr.identity.phoneReset);
     const e = validateEmail(email);
     setFieldError(e);
     if (e) return;
@@ -34,7 +37,7 @@ export default function ResetPasswordScreen() {
           <Banner kind="success">{tr.auth.resetSent}</Banner>
         ) : (
           <>
-            <Field label={tr.auth.email} value={email} onChangeText={setEmail} autoCapitalize="none"
+            <Field label={tr.identity.identifier} value={email} onChangeText={setEmail} autoCapitalize="none"
                    keyboardType="email-address" error={fieldError} />
             <Button label={tr.auth.resetSend} onPress={submit} loading={busy} />
           </>
