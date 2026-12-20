@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -79,14 +79,24 @@ export function Button(props: {
 }
 
 export function Field(props: TextInputProps & { label: string; error?: string | null | undefined }) {
-  const { label, error, style, ...input } = props;
+  const { label, error, style, secureTextEntry, ...input } = props;
+  const [visible, setVisible] = useState(false);
   return (
     <View style={{ marginBottom: spacing.md }}>
-      <Text style={styles.label}>{label}</Text>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={styles.label}>{label}</Text>
+        {secureTextEntry ? (
+          <Pressable onPress={() => setVisible((v) => !v)} accessibilityRole="button" hitSlop={8}>
+            <Text style={[styles.label, { color: colors.green }]}>{visible ? 'Masquer' : 'Afficher'}</Text>
+          </Pressable>
+        ) : null}
+      </View>
       <TextInput
         placeholderTextColor={colors.muted}
         style={[styles.input, error ? { borderColor: colors.danger } : null, style]}
+        {...(secureTextEntry ? { autoCapitalize: 'none' as const, autoCorrect: false } : null)}
         {...input}
+        secureTextEntry={!!secureTextEntry && !visible}
       />
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>

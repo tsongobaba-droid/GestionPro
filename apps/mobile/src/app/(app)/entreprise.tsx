@@ -125,7 +125,8 @@ export default function CompanyScreen() {
         <Field label="Nom du responsable principal" value={f.manager_name ?? ''} onChangeText={set('manager_name')} editable={canEdit} />
         <Field label="Adresse e-mail (si disponible)" value={f.email ?? ''} onChangeText={set('email')} editable={canEdit}
                autoCapitalize="none" keyboardType="email-address" />
-        <Muted>Devise principale</Muted>
+        <Muted>{tr.company.currency}</Muted>
+        <Muted>{tr.company.currencyHint}</Muted>
         {canEdit ? (
           <Choice value={f.default_currency} onChange={(v) => setForm({ ...f, default_currency: v })}
                   options={[{ value: 'USD', label: 'Dollar américain (USD)' }, { value: 'CDF', label: 'Franc congolais (FC)' }]} />

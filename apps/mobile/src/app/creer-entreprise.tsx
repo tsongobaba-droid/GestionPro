@@ -98,6 +98,7 @@ export default function CreateCompanyScreen() {
           options={(['individuel', 'professionnel', 'entreprise'] as const).map((v) => ({ value: v, label: tr.company.types[v] }))}
         />
         <Muted>{tr.company.currency}</Muted>
+        <Muted>{tr.company.currencyHint}</Muted>
         <Choice
           value={currency}
           onChange={setCurrency}
