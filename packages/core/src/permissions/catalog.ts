@@ -54,6 +54,7 @@ export const PERMISSION_MODULES: readonly PermissionModule[] = [
     p('budgets.manage', 'Attribuer les budgets'),
     p('prices.manage', 'Définir les prix autorisés'),
     p('prices.approve', 'Approuver un prix exceptionnel'),
+    p('advances.manage', 'Remettre et régulariser des avances'),
   ] },
   { key: 'finances', label: 'Finances', permissions: [
     p('finance.read', 'Consulter', true),

@@ -31,6 +31,16 @@ export default function AppLayout() {
       <Stack.Screen name="budgets" options={{ title: 'Budgets' }} />
       <Stack.Screen name="prix" options={{ title: 'Prix autorisés' }} />
       <Stack.Screen name="activite" options={{ title: 'Historique' }} />
+      <Stack.Screen name="fournisseurs/index" options={{ title: 'Fournisseurs' }} />
+      <Stack.Screen name="fournisseurs/nouveau" options={{ title: 'Nouveau fournisseur' }} />
+      <Stack.Screen name="fournisseurs/[id]" options={{ title: 'Fournisseur' }} />
+      <Stack.Screen name="avances/index" options={{ title: 'Avances' }} />
+      <Stack.Screen name="avances/nouvelle" options={{ title: 'Nouvelle avance' }} />
+      <Stack.Screen name="avances/[id]" options={{ title: 'Avance' }} />
+      <Stack.Screen name="achats/index" options={{ title: 'Achats' }} />
+      <Stack.Screen name="achats/nouveau" options={{ title: 'Nouvel achat' }} />
+      <Stack.Screen name="achats/[id]" options={{ title: 'Achat' }} />
+      <Stack.Screen name="achats/tableau" options={{ title: 'Tableau des achats' }} />
     </Stack>
   );
 }

@@ -57,6 +57,52 @@ const MIGRATIONS: readonly string[] = [
   );
   CREATE INDEX IF NOT EXISTS exchange_rates_company_idx ON exchange_rates (company_id, rate_date DESC);
   `,
+  // v2 — Prompt 4 : fournisseurs, avances, achats, paiements, régularisations (copies locales)
+  `
+  CREATE TABLE IF NOT EXISTS suppliers (
+    id TEXT PRIMARY KEY NOT NULL, company_id TEXT NOT NULL, code TEXT, name TEXT NOT NULL, phone TEXT, address TEXT,
+    zone_id TEXT, category TEXT NOT NULL, notes TEXT, status TEXT NOT NULL DEFAULT 'active', created_at TEXT NOT NULL,
+    sync_state TEXT NOT NULL DEFAULT 'synced' CHECK (sync_state IN ('local','synced'))
+  );
+  CREATE INDEX IF NOT EXISTS suppliers_company_idx ON suppliers (company_id, name);
+
+  CREATE TABLE IF NOT EXISTS advances (
+    id TEXT PRIMARY KEY NOT NULL, company_id TEXT NOT NULL, number TEXT, supplier_id TEXT NOT NULL, advance_date TEXT NOT NULL,
+    amount TEXT NOT NULL, currency TEXT NOT NULL, method TEXT NOT NULL, given_by TEXT NOT NULL, reason TEXT NOT NULL,
+    receipt_ref TEXT, settled_amount TEXT NOT NULL DEFAULT '0.00', remaining_amount TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'active', created_at TEXT NOT NULL,
+    sync_state TEXT NOT NULL DEFAULT 'synced' CHECK (sync_state IN ('local','synced'))
+  );
+  CREATE INDEX IF NOT EXISTS advances_supplier_idx ON advances (company_id, supplier_id, advance_date);
+
+  CREATE TABLE IF NOT EXISTS purchases (
+    id TEXT PRIMARY KEY NOT NULL, company_id TEXT NOT NULL, number TEXT, purchased_at TEXT NOT NULL, supplier_id TEXT NOT NULL,
+    zone_id TEXT, buyer_id TEXT NOT NULL, depot_id TEXT, mode TEXT NOT NULL, gross_kg TEXT NOT NULL, tare_kg TEXT NOT NULL,
+    net_kg TEXT NOT NULL, humidity_pct TEXT, quality TEXT, impurities INTEGER NOT NULL DEFAULT 0, quality_notes TEXT,
+    unit_price TEXT NOT NULL, currency TEXT NOT NULL, total_amount TEXT NOT NULL, advance_applied TEXT NOT NULL,
+    paid_amount TEXT NOT NULL, balance TEXT NOT NULL, status TEXT NOT NULL, price_level TEXT, indicative_price TEXT,
+    max_price TEXT, approval_id TEXT, notes TEXT, attachments TEXT NOT NULL DEFAULT '[]', cancel_reason TEXT,
+    created_at TEXT NOT NULL, sync_state TEXT NOT NULL DEFAULT 'synced' CHECK (sync_state IN ('local','synced'))
+  );
+  CREATE INDEX IF NOT EXISTS purchases_company_idx ON purchases (company_id, purchased_at DESC);
+  CREATE INDEX IF NOT EXISTS purchases_supplier_idx ON purchases (supplier_id, purchased_at DESC);
+
+  CREATE TABLE IF NOT EXISTS payments (
+    id TEXT PRIMARY KEY NOT NULL, company_id TEXT NOT NULL, purchase_id TEXT NOT NULL, paid_at TEXT NOT NULL,
+    amount TEXT NOT NULL, currency TEXT NOT NULL, amount_applied TEXT NOT NULL, exchange_rate TEXT, method TEXT NOT NULL,
+    reference TEXT, paid_by TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', cancel_reason TEXT,
+    sync_state TEXT NOT NULL DEFAULT 'synced' CHECK (sync_state IN ('local','synced'))
+  );
+  CREATE INDEX IF NOT EXISTS payments_purchase_idx ON payments (purchase_id, paid_at);
+
+  CREATE TABLE IF NOT EXISTS regularizations (
+    id TEXT PRIMARY KEY NOT NULL, company_id TEXT NOT NULL, advance_id TEXT NOT NULL, purchase_id TEXT NOT NULL,
+    amount TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', created_at TEXT NOT NULL,
+    sync_state TEXT NOT NULL DEFAULT 'synced' CHECK (sync_state IN ('local','synced'))
+  );
+  CREATE INDEX IF NOT EXISTS regularizations_purchase_idx ON regularizations (purchase_id);
+  CREATE INDEX IF NOT EXISTS regularizations_advance_idx ON regularizations (advance_id);
+  `,
 ];
 
 export const LOCAL_SCHEMA_VERSION = MIGRATIONS.length;

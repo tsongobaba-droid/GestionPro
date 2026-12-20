@@ -1,4 +1,4 @@
-import { budgetAlert, selectPriceRule, type BudgetAlert, type PriceRule } from '@cacao/core';
+import { budgetAlert, dec, selectPriceRule, type BudgetAlert, type PriceRule } from '@cacao/core';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Text } from 'react-native';
@@ -9,7 +9,8 @@ import { t } from '../../i18n';
 import { supabase } from '../../lib/supabase';
 import { useSync } from '../../sync/sync-context';
 import { Banner, Button, Card, Choice, ListItem, Muted, Screen, Stat, StatRow, Subtitle, Tag, Title } from '../../ui/components';
-import { formatAmount } from '../../ui/format';
+import { formatAmount, formatKg } from '../../ui/format';
+import { useLocal } from '../../purchases/refs';
 import { colors } from '../../ui/theme';
 
 export interface BudgetRow {
@@ -31,6 +32,8 @@ export interface ApprovalRow {
   status: 'pending' | 'approved' | 'rejected' | 'cancelled';
   decision_reason: string | null;
   created_at: string;
+  zone_id?: string | null;
+  context?: { purchase_id?: string } | null;
 }
 
 const ALERT_TONE: Record<BudgetAlert, 'success' | 'warning' | 'danger' | 'info'> = {
@@ -48,6 +51,9 @@ export default function HomeScreen() {
   const budgets = useCached<BudgetRow[]>(cacheKey(companyId, 'budgets'))?.value ?? [];
   const rules = useCached<PriceRule[]>(cacheKey(companyId, 'price_rules'))?.value ?? [];
   const approvals = useCached<ApprovalRow[]>(cacheKey(companyId, 'approvals'))?.value ?? [];
+  const myPurchasesToday = useLocal((db) => db.getAllAsync<{ net_kg: string }>(
+    "SELECT net_kg FROM purchases WHERE company_id = ? AND buyer_id = ? AND status IN ('validated','pending_approval') AND purchased_at >= ?",
+    [companyId, userId, new Date(new Date().setHours(0, 0, 0, 0)).toISOString()]), [], [companyId, userId]);
   const name = (session?.user.user_metadata?.full_name as string | undefined) ?? session?.user.email ?? '';
   const go = (href: Href) => () => router.push(href);
 
@@ -64,6 +70,9 @@ export default function HomeScreen() {
     date: new Date().toISOString().slice(0, 10),
   });
   const teamAlerts = budgets.filter((b) => b.buyer_id !== userId && b.alert !== 'ok');
+  const todays = myPurchasesToday;
+  const todayCount = todays.length;
+  const todayKg = todays.reduce((acc, p) => acc.plus(dec(p.net_kg)), dec(0)).toFixed();
   const pendingApprovals = approvals.filter((a) => a.status === 'pending' && a.requested_by !== userId);
 
   return (
@@ -115,7 +124,11 @@ export default function HomeScreen() {
             <Stat label="Opérations à synchroniser" value={String(unsent)} tone={unsent > 0 ? 'warning' : 'success'}
                   onPress={go('/synchronisation')} />
           </StatRow>
-          <Muted>Fournisseurs, achats du jour et avances : disponibles avec le module d’achats.</Muted>
+          <StatRow>
+            <Stat label="Achats du jour" value={String(todayCount)} onPress={go('/achats')} />
+            <Stat label="Quantité du jour" value={formatKg(todayKg)} onPress={go('/achats')} />
+          </StatRow>
+          <Button label="Nouvel achat" onPress={go('/achats/nouveau')} />
         </Card>
       ) : null}
 
@@ -151,6 +164,10 @@ export default function HomeScreen() {
 
       <Card>
         <Title>{tr.home.gestion}</Title>
+        {can('purchases.read') || isBuyer ? <ListItem title="Achats de cacao" onPress={go('/achats')} /> : null}
+        {can('suppliers.read') || can('suppliers.create') ? <ListItem title="Fournisseurs" onPress={go('/fournisseurs')} /> : null}
+        {can('advances.manage') || can('purchases.read') ? <ListItem title="Avances aux fournisseurs" onPress={go('/avances')} /> : null}
+        {can('reports.operational') || can('purchases.read') ? <ListItem title="Tableau de bord des achats" onPress={go('/achats/tableau')} /> : null}
         {can('company.read') || can('company.update') ? <ListItem title={tr.team.company} onPress={go('/entreprise')} /> : null}
         {can('users.read') ? <ListItem title={tr.team.users} onPress={go('/utilisateurs')} /> : null}
         {can('roles.manage') || can('permissions.manage') ? <ListItem title={tr.team.roles} onPress={go('/roles')} /> : null}

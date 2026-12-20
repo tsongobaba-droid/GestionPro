@@ -11,3 +11,4 @@ export * from './identity/login';
 export * from './permissions/catalog';
 export * from './budgets/budget';
 export * from './pricing/price-rules';
+export * from './purchases/purchase';
