@@ -3,6 +3,7 @@ export * from './money/decimal';
 export * from './money/money';
 export * from './money/exchange';
 export * from './drying/drying';
+export * from './drying/lots';
 export * from './ids/ids';
 export * from './sync/types';
 export * from './sync/engine';

@@ -103,6 +103,78 @@ const MIGRATIONS: readonly string[] = [
   CREATE INDEX IF NOT EXISTS regularizations_purchase_idx ON regularizations (purchase_id);
   CREATE INDEX IF NOT EXISTS regularizations_advance_idx ON regularizations (advance_id);
   `,
+  // v3 — Prompt 5 : lots de séchage, affectations d'achats, humidité, journal, pertes, coûts.
+  `
+  CREATE TABLE IF NOT EXISTS lots (
+    id TEXT PRIMARY KEY NOT NULL,
+    company_id TEXT NOT NULL,
+    number TEXT,
+    depot_id TEXT,
+    zone_id TEXT,
+    responsible_id TEXT,
+    status TEXT NOT NULL,
+    method TEXT NOT NULL,
+    quality TEXT,
+    target_moisture TEXT NOT NULL,
+    initial_kg TEXT NOT NULL DEFAULT '0.000',
+    initial_moisture TEXT,
+    initial_moisture_source TEXT,
+    theoretical_final_kg TEXT,
+    final_kg TEXT,
+    final_moisture TEXT,
+    finished_at TEXT,
+    destination_depot_id TEXT,
+    notes TEXT,
+    final_notes TEXT,
+    status_reason TEXT,
+    created_at TEXT NOT NULL,
+    sync_state TEXT NOT NULL DEFAULT 'synced' CHECK (sync_state IN ('local','synced'))
+  );
+  CREATE INDEX IF NOT EXISTS lots_company_idx ON lots (company_id, created_at);
+  CREATE TABLE IF NOT EXISTS lot_allocations (
+    id TEXT PRIMARY KEY NOT NULL,
+    company_id TEXT NOT NULL,
+    lot_id TEXT NOT NULL,
+    purchase_id TEXT NOT NULL,
+    quantity_kg TEXT NOT NULL,
+    purchase_number TEXT,
+    purchased_at TEXT,
+    supplier_name TEXT,
+    supplier_code TEXT,
+    purchase_net_kg TEXT,
+    humidity_pct TEXT,
+    unit_price TEXT,
+    currency TEXT,
+    status TEXT NOT NULL DEFAULT 'active',
+    created_at TEXT NOT NULL,
+    sync_state TEXT NOT NULL DEFAULT 'synced' CHECK (sync_state IN ('local','synced'))
+  );
+  CREATE INDEX IF NOT EXISTS lot_allocations_lot_idx ON lot_allocations (lot_id);
+  CREATE INDEX IF NOT EXISTS lot_allocations_purchase_idx ON lot_allocations (purchase_id);
+  CREATE TABLE IF NOT EXISTS lot_entries (
+    id TEXT PRIMARY KEY NOT NULL,
+    company_id TEXT NOT NULL,
+    lot_id TEXT NOT NULL,
+    entry TEXT NOT NULL CHECK (entry IN ('measure','operation','loss','cost')),
+    kind TEXT NOT NULL,
+    at TEXT NOT NULL,
+    purchase_id TEXT,
+    stage TEXT,
+    weight_kg TEXT,
+    moisture_pct TEXT,
+    quantity_kg TEXT,
+    amount TEXT,
+    currency TEXT,
+    cause TEXT,
+    text TEXT,
+    justification TEXT,
+    author_id TEXT,
+    status TEXT NOT NULL DEFAULT 'active',
+    cancel_reason TEXT,
+    sync_state TEXT NOT NULL DEFAULT 'synced' CHECK (sync_state IN ('local','synced'))
+  );
+  CREATE INDEX IF NOT EXISTS lot_entries_lot_idx ON lot_entries (lot_id, entry, at);
+  `,
 ];
 
 export const LOCAL_SCHEMA_VERSION = MIGRATIONS.length;

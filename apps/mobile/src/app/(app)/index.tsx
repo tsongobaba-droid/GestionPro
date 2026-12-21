@@ -168,6 +168,7 @@ export default function HomeScreen() {
         {can('suppliers.read') || can('suppliers.create') ? <ListItem title="Fournisseurs" onPress={go('/fournisseurs')} /> : null}
         {can('advances.manage') || can('purchases.read') ? <ListItem title="Avances aux fournisseurs" onPress={go('/avances')} /> : null}
         {can('reports.operational') || can('purchases.read') ? <ListItem title="Tableau de bord des achats" onPress={go('/achats/tableau')} /> : null}
+        {can('drying.read') || can('drying.manage') || can('drying.close') ? <ListItem title="Séchage et lots" onPress={go('/sechage')} /> : null}
         {can('company.read') || can('company.update') ? <ListItem title={tr.team.company} onPress={go('/entreprise')} /> : null}
         {can('users.read') ? <ListItem title={tr.team.users} onPress={go('/utilisateurs')} /> : null}
         {can('roles.manage') || can('permissions.manage') ? <ListItem title={tr.team.roles} onPress={go('/roles')} /> : null}

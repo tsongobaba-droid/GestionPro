@@ -41,6 +41,16 @@ export default function AppLayout() {
       <Stack.Screen name="achats/nouveau" options={{ title: 'Nouvel achat' }} />
       <Stack.Screen name="achats/[id]" options={{ title: 'Achat' }} />
       <Stack.Screen name="achats/tableau" options={{ title: 'Tableau des achats' }} />
+      <Stack.Screen name="sechage/index" options={{ title: 'Séchage et lots' }} />
+      <Stack.Screen name="sechage/nouveau" options={{ title: 'Nouveau lot' }} />
+      <Stack.Screen name="sechage/[id]" options={{ title: 'Lot de séchage' }} />
+      <Stack.Screen name="sechage/ajouter" options={{ title: 'Ajouter un achat au lot' }} />
+      <Stack.Screen name="sechage/humidite" options={{ title: 'Humidité' }} />
+      <Stack.Screen name="sechage/journal" options={{ title: 'Journal du séchage' }} />
+      <Stack.Screen name="sechage/final" options={{ title: 'Poids final' }} />
+      <Stack.Screen name="sechage/pertes" options={{ title: 'Pertes' }} />
+      <Stack.Screen name="sechage/couts" options={{ title: 'Coûts du lot' }} />
+      <Stack.Screen name="sechage/historique" options={{ title: 'Historique des lots' }} />
     </Stack>
   );
 }

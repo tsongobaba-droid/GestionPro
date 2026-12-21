@@ -56,6 +56,12 @@ export const PERMISSION_MODULES: readonly PermissionModule[] = [
     p('prices.approve', 'Approuver un prix exceptionnel'),
     p('advances.manage', 'Remettre et régulariser des avances'),
   ] },
+  { key: 'sechage', label: 'Séchage et lots', permissions: [
+    p('drying.read', 'Consulter les lots', true),
+    p('drying.manage', 'Gérer les lots, mesures, journal et pertes'),
+    p('drying.close', 'Enregistrer le poids final et clôturer'),
+    p('drying.costs', 'Affecter les coûts et voir le coût du kg sec'),
+  ] },
   { key: 'finances', label: 'Finances', permissions: [
     p('finance.read', 'Consulter', true),
     p('finance.payments', 'Enregistrer les paiements'),

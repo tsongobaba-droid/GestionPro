@@ -18,6 +18,7 @@ import {
   addPayment, getPurchase, getSupplier, listPayments, listRegularizations, outstandingAdvances, regularizeAdvance,
 } from '../../../purchases/store';
 import { useSync } from '../../../sync/sync-context';
+import { purchaseAllocations } from '../../../drying/store';
 import {
   Banner, Button, Card, Choice, Field, ListItem, Loading, Muted, Screen, Stat, StatRow, Subtitle, Tag, Title, Toggle,
 } from '../../../ui/components';
@@ -38,6 +39,8 @@ export default function PurchaseScreen() {
   const payments = useLocal((d) => listPayments(d, id), [], [id]);
   const regs = useLocal((d) => listRegularizations(d, { purchaseId: id }), [], [id]);
   const advances = useLocal((d) => (p ? outstandingAdvances(d, p.supplier_id, p.currency) : Promise.resolve([])), [], [p?.supplier_id, p?.currency]);
+  const lots = useLocal((d) => purchaseAllocations(d, id), [], [id]);
+  const allocatedKg = lots.filter((a) => a.status === 'active').reduce((acc, a) => acc.plus(dec(a.quantity_kg)), dec(0)).toFixed(3);
   const attachments: string[] = p ? (JSON.parse(p.attachments || '[]') as string[]) : [];
   const loadUrls = useCallback(async () => {
     if (!isOnline || attachments.length === 0) return [] as string[];
@@ -211,6 +214,21 @@ export default function PurchaseScreen() {
           </>
         ) : null}
       </Card>
+
+      {lots.length > 0 || (can('drying.manage') && confirmed && p.status === 'validated') ? (
+        <Card>
+          <Subtitle>Mise en lots de séchage</Subtitle>
+          {lots.map((a) => (
+            <ListItem key={a.id} title={`${a.lot_number ?? 'Lot provisoire'} · ${formatKg(a.quantity_kg)}`}
+                      subtitle={a.status === 'cancelled' ? 'Retiré du lot' : a.sync_state === 'local' ? 'Non synchronisé' : undefined}
+                      onPress={() => router.push({ pathname: '/sechage/[id]', params: { id: a.lot_id } })} />
+          ))}
+          <Muted>Réparti : {formatKg(allocatedKg)} sur {formatKg(p.net_kg)}</Muted>
+          {can('drying.manage') && confirmed && p.status === 'validated' && dec(allocatedKg).lt(dec(p.net_kg)) ? (
+            <Button label="Mettre dans un lot" variant="secondary" onPress={() => router.push({ pathname: '/sechage/ajouter', params: { purchase: p.id } })} />
+          ) : null}
+        </Card>
+      ) : null}
 
       <Card>
         <Subtitle>Justificatifs ({attachments.length})</Subtitle>

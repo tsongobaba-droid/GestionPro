@@ -45,7 +45,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       running.current = true;
       setSyncing(true);
       try {
-        const log = await runSync(db, { deviceId, companyId: active?.company_id ?? null, trigger });
+        const log = await runSync(db, { deviceId, companyId: active?.company_id ?? null, permissions: active?.permissions ?? [], trigger });
         setLastLog(log);
         return log;
       } catch (e) {

@@ -35,3 +35,25 @@ Configuration : copier `apps/mobile/.env.example` en `apps/mobile/.env`. **Aucun
 - Les acheteurs sans e-mail se connectent avec leur **numéro de téléphone**.
 
 Déploiement de la fonction serveur : `supabase functions deploy manage-users --use-api --no-verify-jwt` (le jeton de l'appelant est vérifié dans la fonction).
+
+## Séchage et lots (Prompt 5)
+
+Règles implémentées dans `packages/core/src/drying/` (testées dans `test/prompt5.test.ts`)
+et revérifiées par le serveur (`supabase/migrations/20261222000001_drying_lots.sql`) :
+
+| Calcul | Formule |
+|---|---|
+| Quantité d'un lot | Σ quantités affectées (un achat peut être réparti sur plusieurs lots, jamais au-delà de son poids net) |
+| Humidité moyenne pondérée | Σ(Poids × Humidité) / Poids total |
+| Poids final théorique | Poids initial × (100 − Humidité initiale) / (100 − Humidité cible) |
+| Perte réelle | Poids initial − Poids final réel ; taux = Perte / Poids initial × 100 ; rendement = Poids final / Poids initial × 100 |
+| Coût du kg sec | (Σ quantité affectée × prix unitaire de l'achat + autres coûts du lot) / poids sec, par devise |
+
+- Humidité initiale retenue : mesure collective la plus récente, sinon moyenne pondérée des
+  mesures individuelles du jour le plus récent (les autres jours ne sont pas mélangés), sinon
+  estimation à partir de l'humidité notée aux achats. La provenance est toujours affichée.
+- Le poids théorique suppose la conservation de la matière sèche : ce n'est pas la perte réelle.
+- La perte réelle n'est connue que pour le lot entier ; une répartition par fournisseur est
+  seulement une estimation (au prorata du poids), présentée comme telle.
+- Le prix d'achat n'est jamais ressaisi comme coût du lot (pas de double comptabilisation).
+- Permissions : `drying.read`, `drying.manage`, `drying.close`, `drying.costs` ; accès limité aux dépôts affectés.
