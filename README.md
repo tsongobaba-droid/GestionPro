@@ -86,3 +86,35 @@ par un mouvement de régularisation tracé.
 - Permissions : `stock.read`, `stock.entries`, `stock.exits`, `stock.transfers`,
   `stock.inventory`, `stock.validate`, `stock.value`, `transport.manage` ; chaque action
   est limitée aux dépôts affectés à l'utilisateur.
+
+## Ventes, clients et livraisons (Prompt 7)
+
+Une **commande** n'est jamais une vente : elle peut seulement réserver du stock une fois
+confirmée. Le cacao sort du stock à la **validation de la vente** (mouvement `sale_out`),
+jamais à la livraison, pour ne pas le compter deux fois.
+
+- Client : code automatique `CLI-…`, type, coordonnées, devise, délai de paiement, limite de
+  crédit, statut (un client suspendu ne peut plus acheter). Création possible hors connexion.
+- Prix de vente : indicatif, habituel, exceptionnel ou négocié, selon qualité, état,
+  humidité, zone, client, quantité, période et devise. La règle la plus précise s'applique ;
+  le prix appliqué est **figé** sur la vente.
+- Vente : brut = quantité × prix ; net = brut − remise + frais facturés. Le transport à la
+  charge de l'entreprise n'est pas facturé : il entre dans la marge. Avant validation, le
+  serveur vérifie client, stock disponible (sous verrou), prix de référence et limite de
+  crédit (sinon `sales.validate`). Une vente qui ne passe pas reste en **brouillon avec le
+  motif** : elle n'est jamais confirmée en silence, même envoyée hors connexion.
+- Paiements : plusieurs versements et modes, liés à un compte de caisse, reçu `REC-…`,
+  jamais au-delà du solde ; même identifiant renvoyé = aucun double encaissement.
+- Créances : créées automatiquement quand le solde reste dû ; non échue, partielle, réglée,
+  en retard ou en litige ; relances et ancienneté (0, 1–30, 31–60, 61–90, 90+ jours).
+- Livraisons : partielles possibles, écart de réception obligatoirement motivé (reste livré
+  plus tard ou litige). Bon de livraison `LIV-…`.
+- Retours : restent hors stock jusqu'à la décision d'un responsable (réintégration,
+  quarantaine, nouvelle vérification, perte, remboursement ou avoir `AVO-…`).
+- Marge : CA net (avoirs déduits) − coût de revient des kilos vendus (coût complet des lots,
+  sinon coût moyen figé à la vente) − coûts directs. Estimée tant que les coûts ou la
+  livraison ne sont pas définitifs, réelle ensuite ; jamais calculée si le coût est inconnu.
+- Documents (PDF avec logo, partage) : facture, bon de commande, bon de livraison, reçu
+  (provisoire hors connexion), relevé de compte client, avoir. Rapports en PDF ou CSV (Excel).
+- Permissions : `sales.read`, `sales.create`, `sales.validate`, `customers.manage`,
+  `sales.prices`, `sales.payments`, `sales.deliveries`, `sales.margins`.

@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase';
 import { pullPurchaseData } from '../purchases/store';
 import { pullDryingData } from '../drying/store';
 import { pullStockData } from '../stock/store';
+import { pullSalesData } from '../sales/store';
 
 /** Transport réel : fonction PostgreSQL `sync_push` (idempotente, validée côté serveur). */
 export function supabaseTransport(deviceId: string): SyncTransport {
@@ -107,6 +108,7 @@ export async function runSync(
     await pullPurchaseData(db, params.companyId);
     await pullDryingData(db, params.companyId, params.permissions?.includes('drying.manage') ?? false);
     await pullStockData(db, params.companyId, params.permissions ?? []);
+    await pullSalesData(db, params.companyId, params.permissions ?? []);
   }
   return log;
 }

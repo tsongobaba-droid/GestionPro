@@ -59,6 +59,22 @@ export default function AppLayout() {
       <Stack.Screen name="sechage/pertes" options={{ title: 'Pertes' }} />
       <Stack.Screen name="sechage/couts" options={{ title: 'Coûts du lot' }} />
       <Stack.Screen name="sechage/historique" options={{ title: 'Historique des lots' }} />
+      <Stack.Screen name="ventes/index" options={{ title: 'Ventes' }} />
+      <Stack.Screen name="ventes/nouvelle" options={{ title: 'Nouvelle vente' }} />
+      <Stack.Screen name="ventes/liste" options={{ title: 'Ventes' }} />
+      <Stack.Screen name="ventes/[id]" options={{ title: 'Vente' }} />
+      <Stack.Screen name="ventes/clients/index" options={{ title: 'Clients' }} />
+      <Stack.Screen name="ventes/clients/nouveau" options={{ title: 'Nouveau client' }} />
+      <Stack.Screen name="ventes/clients/[id]" options={{ title: 'Client' }} />
+      <Stack.Screen name="ventes/commandes/index" options={{ title: 'Commandes' }} />
+      <Stack.Screen name="ventes/commandes/nouvelle" options={{ title: 'Nouvelle commande' }} />
+      <Stack.Screen name="ventes/commandes/[id]" options={{ title: 'Commande' }} />
+      <Stack.Screen name="ventes/livraisons" options={{ title: 'Livraisons' }} />
+      <Stack.Screen name="ventes/livraison/[id]" options={{ title: 'Livraison' }} />
+      <Stack.Screen name="ventes/creances" options={{ title: 'Créances clients' }} />
+      <Stack.Screen name="ventes/retours" options={{ title: 'Retours clients' }} />
+      <Stack.Screen name="ventes/prix" options={{ title: 'Prix de vente' }} />
+      <Stack.Screen name="ventes/tableau" options={{ title: 'Tableau commercial' }} />
       <Stack.Screen name="stock/index" options={{ title: 'Stocks' }} />
       <Stack.Screen name="stock/depot/[id]" options={{ title: 'Dépôt' }} />
       <Stack.Screen name="stock/mouvements" options={{ title: 'Journal des mouvements' }} />

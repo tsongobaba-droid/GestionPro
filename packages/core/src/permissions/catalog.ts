@@ -86,6 +86,11 @@ export const PERMISSION_MODULES: readonly PermissionModule[] = [
     p('sales.update', 'Modifier'),
     p('sales.cancel', 'Annuler'),
     p('sales.validate', 'Valider'),
+    p('customers.manage', 'Gérer les clients'),
+    p('sales.prices', 'Gérer les prix de vente'),
+    p('sales.payments', 'Encaisser les paiements des clients'),
+    p('sales.deliveries', 'Gérer les livraisons et les retours'),
+    p('sales.margins', 'Voir les coûts et les marges', true),
   ] },
   { key: 'rapports', label: 'Rapports', permissions: [
     p('reports.operational', 'Rapports opérationnels', true),
