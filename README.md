@@ -57,3 +57,32 @@ et revérifiées par le serveur (`supabase/migrations/20261222000001_drying_lots
   seulement une estimation (au prorata du poids), présentée comme telle.
 - Le prix d'achat n'est jamais ressaisi comme coût du lot (pas de double comptabilisation).
 - Permissions : `drying.read`, `drying.manage`, `drying.close`, `drying.costs` ; accès limité aux dépôts affectés.
+
+## Stocks, transferts et transports (Prompt 6)
+
+Le stock n'est jamais une valeur saisie à la main : c'est la somme du **journal des
+mouvements** (`stock_movements`), qui ne se modifie ni ne se supprime. Une erreur se corrige
+par un mouvement de régularisation tracé.
+
+| État | Entre par | Sort par |
+| --- | --- | --- |
+| Humide | achat validé avec dépôt, retour | mise en lot de séchage, sortie |
+| En séchage | affectation à un lot | fin du séchage (poids sec + perte) |
+| Sec | fin du séchage, réception de transfert | vente, transport, perte, départ de transfert |
+| Transit | départ d'un transfert | réception, clôture de l'écart |
+
+- Chaque kilo n'est compté que dans un seul état : pas de double comptage.
+- Disponible = stock − réservations. Aucune sortie ne peut dépasser le disponible (vérifié
+  par le serveur, sous verrou, même pour des envois hors connexion simultanés).
+- Transfert : demande → validation (`stock.validate`) → préparation → départ (stock en
+  transit) → réception (éventuellement partielle) → clôture. Un écart doit être motivé et
+  décidé : perte, réclamation au transporteur ou retour.
+- Transport : véhicule, chauffeur, poids départ/arrivée, coûts. Le coût est affecté à un
+  achat, un lot, un transfert ou un client, jamais deux fois à la même opération ; affecté
+  à un lot, il s'ajoute au coût du lot.
+- Inventaire : le comptage ne change pas le stock ; la validation crée les régularisations.
+- Valorisation : coût moyen pondéré **par devise d'origine** (USD et FC séparés, aucune
+  conversion) : achats entrés pour l'humide, coût complet des lots séchés pour le sec.
+- Permissions : `stock.read`, `stock.entries`, `stock.exits`, `stock.transfers`,
+  `stock.inventory`, `stock.validate`, `stock.value`, `transport.manage` ; chaque action
+  est limitée aux dépôts affectés à l'utilisateur.

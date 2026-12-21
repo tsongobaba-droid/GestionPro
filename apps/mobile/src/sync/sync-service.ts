@@ -5,6 +5,7 @@ import { SqliteOutboxStore } from '../db/outbox-store';
 import { supabase } from '../lib/supabase';
 import { pullPurchaseData } from '../purchases/store';
 import { pullDryingData } from '../drying/store';
+import { pullStockData } from '../stock/store';
 
 /** Transport réel : fonction PostgreSQL `sync_push` (idempotente, validée côté serveur). */
 export function supabaseTransport(deviceId: string): SyncTransport {
@@ -105,6 +106,7 @@ export async function runSync(
     await pullTeamData(db, params.companyId);
     await pullPurchaseData(db, params.companyId);
     await pullDryingData(db, params.companyId, params.permissions?.includes('drying.manage') ?? false);
+    await pullStockData(db, params.companyId, params.permissions ?? []);
   }
   return log;
 }

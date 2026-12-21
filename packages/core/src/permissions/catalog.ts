@@ -76,6 +76,9 @@ export const PERMISSION_MODULES: readonly PermissionModule[] = [
     p('stock.exits', 'Enregistrer les sorties'),
     p('stock.transfers', 'Effectuer les transferts'),
     p('stock.inventory', 'Réaliser les inventaires'),
+    p('stock.validate', 'Valider transferts, inventaires et ajustements'),
+    p('stock.value', 'Voir la valeur du stock', true),
+    p('transport.manage', 'Gérer les transports et leurs coûts'),
   ] },
   { key: 'ventes', label: 'Ventes', permissions: [
     p('sales.read', 'Consulter', true),

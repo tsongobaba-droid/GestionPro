@@ -134,6 +134,7 @@ export default function HomeScreen() {
         {can('suppliers.read') || can('suppliers.create') ? <Tile icon="👥" label="Fournisseurs" hint="Planteurs, coopératives" onPress={go('/fournisseurs')} /> : null}
         {can('advances.manage') || can('purchases.read') ? <Tile icon="💵" label="Avances" hint="Argent avancé" onPress={go('/avances')} /> : null}
         {can('drying.read') || can('drying.manage') || can('drying.close') ? <Tile icon="☀️" label="Séchage" hint="Lots, humidité, rendement" onPress={go('/sechage')} /> : null}
+        {['stock.read', 'stock.entries', 'stock.exits', 'stock.transfers', 'stock.inventory', 'stock.validate', 'transport.manage'].some((p) => can(p)) ? <Tile icon="🏬" label="Stocks" hint="Dépôts, transferts, transports" onPress={go('/stock')} /> : null}
         {can('reports.operational') || can('purchases.read') ? <Tile icon="📊" label="Tableau de bord" hint="Chiffres des achats" onPress={go('/achats/tableau')} /> : null}
         {can('budgets.read') || can('budgets.manage') || isBuyer ? <Tile icon="💰" label="Budgets" hint="Argent des acheteurs" badge={teamAlerts.length ? String(teamAlerts.length) : null} onPress={go('/budgets')} /> : null}
         {can('prices.manage') || can('prices.approve') || isBuyer ? <Tile icon="🏷️" label="Prix" hint="Prix maximum, approbations" badge={pendingApprovals.length ? String(pendingApprovals.length) : null} onPress={go('/prix')} /> : null}

@@ -59,6 +59,22 @@ export default function AppLayout() {
       <Stack.Screen name="sechage/pertes" options={{ title: 'Pertes' }} />
       <Stack.Screen name="sechage/couts" options={{ title: 'Coûts du lot' }} />
       <Stack.Screen name="sechage/historique" options={{ title: 'Historique des lots' }} />
+      <Stack.Screen name="stock/index" options={{ title: 'Stocks' }} />
+      <Stack.Screen name="stock/depot/[id]" options={{ title: 'Dépôt' }} />
+      <Stack.Screen name="stock/mouvements" options={{ title: 'Journal des mouvements' }} />
+      <Stack.Screen name="stock/entree" options={{ title: 'Entrée en stock' }} />
+      <Stack.Screen name="stock/sortie" options={{ title: 'Sortie de stock' }} />
+      <Stack.Screen name="stock/reservations" options={{ title: 'Réservations' }} />
+      <Stack.Screen name="stock/transferts/index" options={{ title: 'Transferts' }} />
+      <Stack.Screen name="stock/transferts/nouveau" options={{ title: 'Nouveau transfert' }} />
+      <Stack.Screen name="stock/transferts/[id]" options={{ title: 'Transfert' }} />
+      <Stack.Screen name="stock/transports/index" options={{ title: 'Transports' }} />
+      <Stack.Screen name="stock/transports/nouveau" options={{ title: 'Nouveau transport' }} />
+      <Stack.Screen name="stock/transports/[id]" options={{ title: 'Transport' }} />
+      <Stack.Screen name="stock/inventaire/index" options={{ title: 'Inventaires' }} />
+      <Stack.Screen name="stock/inventaire/nouveau" options={{ title: 'Nouvel inventaire' }} />
+      <Stack.Screen name="stock/valorisation" options={{ title: 'Valeur du stock' }} />
+      <Stack.Screen name="stock/reglages" options={{ title: 'Seuils d’alerte' }} />
     </Stack>
   );
 }
