@@ -8,7 +8,7 @@ import { useCached } from '../../db/use-cached';
 import { t } from '../../i18n';
 import { supabase } from '../../lib/supabase';
 import { useSync } from '../../sync/sync-context';
-import { Banner, Button, Card, Choice, ListItem, Muted, Screen, Stat, StatRow, Subtitle, Tag, Title } from '../../ui/components';
+import { Banner, Button, Card, Choice, Muted, Screen, Stat, StatRow, Subtitle, Tag, Tile, TileGrid, Title } from '../../ui/components';
 import { formatAmount, formatKg } from '../../ui/format';
 import { useLocal } from '../../purchases/refs';
 import { colors } from '../../ui/theme';
@@ -109,7 +109,7 @@ export default function HomeScreen() {
 
       {isBuyer ? (
         <Card>
-          <Subtitle>Mon activité d’achat</Subtitle>
+          <Subtitle>Mon activité du jour</Subtitle>
           <StatRow>
             {myBudgets.length === 0 ? (
               <Stat label="Budget disponible" value="Aucun" tone="info" onPress={go('/budgets')} />
@@ -119,75 +119,28 @@ export default function HomeScreen() {
                       value={fmt(b.remaining, b.currency)} tone={ALERT_TONE[b.alert]} onPress={go('/budgets')} />
               ))
             )}
-            <Stat label="Prix maximal autorisé / kg" value={myRule ? fmt(myRule.maxPrice, myRule.currency) : '—'}
-                  onPress={go('/prix')} />
-            <Stat label="Opérations à synchroniser" value={String(unsent)} tone={unsent > 0 ? 'warning' : 'success'}
-                  onPress={go('/synchronisation')} />
+            <Stat label="Prix max. / kg" value={myRule ? fmt(myRule.maxPrice, myRule.currency) : '—'} onPress={go('/prix')} />
           </StatRow>
           <StatRow>
             <Stat label="Achats du jour" value={String(todayCount)} onPress={go('/achats')} />
             <Stat label="Quantité du jour" value={formatKg(todayKg)} onPress={go('/achats')} />
           </StatRow>
-          <Button label="Nouvel achat" onPress={go('/achats/nouveau')} />
         </Card>
       ) : null}
 
-      {can('budgets.read') || can('prices.approve') ? (
-        <Card>
-          <Subtitle>Supervision</Subtitle>
-          <StatRow>
-            {can('budgets.read') ? (
-              <Stat label="Alertes de budget" value={String(teamAlerts.length)} tone={teamAlerts.length ? 'warning' : 'success'}
-                    onPress={go('/budgets')} />
-            ) : null}
-            {can('prices.approve') ? (
-              <Stat label="Approbations de prix en attente" value={String(pendingApprovals.length)}
-                    tone={pendingApprovals.length ? 'warning' : 'success'} onPress={go('/prix')} />
-            ) : null}
-          </StatRow>
-        </Card>
-      ) : null}
-
-      {can('finance.read') ? (
-        <Card>
-          <Subtitle>Finances</Subtitle>
-          <Muted>Recettes, dépenses, caisses, banques, dettes, créances et paiements en attente : disponibles avec le module financier.</Muted>
-        </Card>
-      ) : null}
-
-      {can('stock.read') ? (
-        <Card>
-          <Subtitle>Stocks</Subtitle>
-          <Muted>Stock de vos dépôts, entrées, sorties, transferts et alertes : disponibles avec le module de stock.</Muted>
-        </Card>
-      ) : null}
-
-      <Card>
-        <Title>{tr.home.gestion}</Title>
-        {can('purchases.read') || isBuyer ? <ListItem title="Achats de cacao" onPress={go('/achats')} /> : null}
-        {can('suppliers.read') || can('suppliers.create') ? <ListItem title="Fournisseurs" onPress={go('/fournisseurs')} /> : null}
-        {can('advances.manage') || can('purchases.read') ? <ListItem title="Avances aux fournisseurs" onPress={go('/avances')} /> : null}
-        {can('reports.operational') || can('purchases.read') ? <ListItem title="Tableau de bord des achats" onPress={go('/achats/tableau')} /> : null}
-        {can('drying.read') || can('drying.manage') || can('drying.close') ? <ListItem title="Séchage et lots" onPress={go('/sechage')} /> : null}
-        {can('company.read') || can('company.update') ? <ListItem title={tr.team.company} onPress={go('/entreprise')} /> : null}
-        {can('users.read') ? <ListItem title={tr.team.users} onPress={go('/utilisateurs')} /> : null}
-        {can('roles.manage') || can('permissions.manage') ? <ListItem title={tr.team.roles} onPress={go('/roles')} /> : null}
-        {can('zones.manage') || can('depots.manage') ? <ListItem title={tr.team.organisation} onPress={go('/organisation')} /> : null}
-        {can('budgets.read') || can('budgets.manage') || isBuyer ? <ListItem title={tr.team.budgets} onPress={go('/budgets')} /> : null}
-        {can('prices.manage') || can('prices.approve') || isBuyer ? <ListItem title={tr.team.prices} onPress={go('/prix')} /> : null}
-        {can('exchange_rates.manage') || can('finance.read') ? <ListItem title={tr.home.rates} onPress={go('/taux')} /> : null}
-        <ListItem title={tr.team.activity} onPress={go('/activite')} />
-        <ListItem title={`${tr.home.sync}${unsent > 0 ? ` (${unsent} ${tr.sync.waiting})` : ''}`}
-                  subtitle={lastLog ? `${tr.sync.lastRun} : ${new Date(lastLog.finishedAt).toLocaleString('fr-FR')}` : null}
-                  onPress={go('/synchronisation')} />
-      </Card>
-
-      {can('intelligence.simulate') || can('intelligence.analyses') ? (
-        <Card>
-          <Title>{tr.home.intelligence}</Title>
-          <Muted>{tr.home.comingSoon}</Muted>
-        </Card>
-      ) : null}
+      <TileGrid>
+        {isBuyer ? <Tile icon="➕" label="Nouvel achat" hint="Acheter du cacao" tone="green" onPress={go('/achats/nouveau')} /> : null}
+        {can('purchases.read') || isBuyer ? <Tile icon="🛒" label="Achats" hint="Liste et reçus" badge={todayCount ? String(todayCount) : null} onPress={go('/achats')} /> : null}
+        {can('suppliers.read') || can('suppliers.create') ? <Tile icon="👥" label="Fournisseurs" hint="Planteurs, coopératives" onPress={go('/fournisseurs')} /> : null}
+        {can('advances.manage') || can('purchases.read') ? <Tile icon="💵" label="Avances" hint="Argent avancé" onPress={go('/avances')} /> : null}
+        {can('drying.read') || can('drying.manage') || can('drying.close') ? <Tile icon="☀️" label="Séchage" hint="Lots, humidité, rendement" onPress={go('/sechage')} /> : null}
+        {can('reports.operational') || can('purchases.read') ? <Tile icon="📊" label="Tableau de bord" hint="Chiffres des achats" onPress={go('/achats/tableau')} /> : null}
+        {can('budgets.read') || can('budgets.manage') || isBuyer ? <Tile icon="💰" label="Budgets" hint="Argent des acheteurs" badge={teamAlerts.length ? String(teamAlerts.length) : null} onPress={go('/budgets')} /> : null}
+        {can('prices.manage') || can('prices.approve') || isBuyer ? <Tile icon="🏷️" label="Prix" hint="Prix maximum, approbations" badge={pendingApprovals.length ? String(pendingApprovals.length) : null} onPress={go('/prix')} /> : null}
+        <Tile icon="🔄" label="Synchronisation" hint={lastLog ? `Dernière : ${new Date(lastLog.finishedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : 'Envoyer et recevoir'}
+              badge={unsent > 0 ? String(unsent) : null} onPress={go('/synchronisation')} />
+        <Tile icon="⚙️" label="Gestion" hint="Entreprise, équipe, taux" tone="gold" onPress={go('/gestion')} />
+      </TileGrid>
 
       {logoutBlocked ? <Banner kind="error">{tr.auth.unsyncedLogout}</Banner> : null}
       <Button label={tr.auth.signOut} variant="link" onPress={signOut} />

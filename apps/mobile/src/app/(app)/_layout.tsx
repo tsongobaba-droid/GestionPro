@@ -1,24 +1,32 @@
-import { Stack } from 'expo-router';
-import { View } from 'react-native';
+import { router, Stack } from 'expo-router';
+import { Pressable, Text, View } from 'react-native';
 import { ConnectionBadge } from '../../ui/components';
 import { colors } from '../../ui/theme';
 
 export default function AppLayout() {
   return (
     <Stack
-      screenOptions={{
+      screenOptions={({ route }) => ({
         headerStyle: { backgroundColor: colors.cacao },
         headerTintColor: colors.white,
         headerTitleStyle: { fontWeight: '700' },
         contentStyle: { backgroundColor: colors.cream },
         headerRight: () => (
-          <View style={{ marginRight: 4 }}>
-            <ConnectionBadge />
+          <View style={{ marginRight: 4, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <ConnectionBadge compact={route.name !== 'index'} />
+            {route.name !== 'index' ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Retour à l’accueil" hitSlop={10}
+                         onPress={() => router.dismissTo('/')}
+                         style={{ backgroundColor: colors.gold, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 5 }}>
+                <Text style={{ color: colors.white, fontWeight: '800' }}>🏠 Accueil</Text>
+              </Pressable>
+            ) : null}
           </View>
         ),
-      }}
+      })}
     >
       <Stack.Screen name="index" options={{ title: 'CACAO PROFIT' }} />
+      <Stack.Screen name="gestion" options={{ title: 'Gestion' }} />
       <Stack.Screen name="taux" options={{ title: 'Taux de change' }} />
       <Stack.Screen name="synchronisation" options={{ title: 'Synchronisation' }} />
       <Stack.Screen name="entreprise" options={{ title: 'Entreprise' }} />

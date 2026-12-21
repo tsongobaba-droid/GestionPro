@@ -149,17 +149,17 @@ const CONNECTION_STYLE: Record<ConnectionState, { bg: string; fg: string }> = {
 };
 
 /** Indicateur des trois états exigés par le cahier : en ligne / hors ligne / synchronisation. */
-export function ConnectionBadge() {
+export function ConnectionBadge({ compact = false }: { compact?: boolean }) {
   const { connection, unsent } = useSync();
   const s = CONNECTION_STYLE[connection];
   const label = t().network[connection];
   return (
     <View style={[styles.badge, { backgroundColor: s.bg }]} accessibilityLabel={label}>
       <View style={[styles.dot, { backgroundColor: s.fg }]} />
-      <Text style={{ color: s.fg, fontWeight: '600', fontSize: 12 }}>
+      {compact ? (unsent > 0 ? <Text style={{ color: s.fg, fontWeight: '700', fontSize: 12 }}>{unsent}</Text> : null) : <Text style={{ color: s.fg, fontWeight: '600', fontSize: 12 }}>
         {label}
         {unsent > 0 ? ` · ${unsent}` : ''}
-      </Text>
+      </Text>}
     </View>
   );
 }
@@ -256,6 +256,12 @@ export function OnlineOnly() {
 }
 
 const styles = StyleSheet.create({
+  tileGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: spacing.md },
+  tile: {
+    width: '48%', minHeight: 118, borderRadius: radius.lg, padding: spacing.md, alignItems: 'center', justifyContent: 'center', gap: 4,
+    borderWidth: 1, borderColor: colors.border, elevation: 2,
+  },
+  tileBadge: { position: 'absolute', top: 8, right: 8, backgroundColor: colors.danger, borderRadius: 10, paddingHorizontal: 7, paddingVertical: 2 },
   tag: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, alignSelf: 'flex-start' },
   listItem: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md,
@@ -318,3 +324,25 @@ const styles = StyleSheet.create({
   },
   dot: { width: 8, height: 8, borderRadius: 4 },
 });
+
+/** Grande tuile de l'accueil : une image, un nom, un chiffre éventuel. Facile à toucher. */
+export function Tile(props: { icon: string; label: string; hint?: string | null; badge?: string | null; onPress: () => void; tone?: 'cacao' | 'green' | 'gold' }) {
+  const bg = props.tone === 'green' ? colors.green : props.tone === 'gold' ? colors.gold : colors.white;
+  const fg = props.tone ? colors.white : colors.text;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={props.label} onPress={props.onPress}
+               style={({ pressed }) => [styles.tile, { backgroundColor: bg }, pressed && { opacity: 0.75 }]}>
+      <Text style={{ fontSize: 34 }}>{props.icon}</Text>
+      <Text style={{ color: fg, fontSize: 16, fontWeight: '800', textAlign: 'center' }}>{props.label}</Text>
+      {props.hint ? <Text style={{ color: props.tone ? colors.white : colors.muted, fontSize: 12, textAlign: 'center' }}>{props.hint}</Text> : null}
+      {props.badge ? (
+        <View style={styles.tileBadge}><Text style={{ color: colors.white, fontSize: 12, fontWeight: '800' }}>{props.badge}</Text></View>
+      ) : null}
+    </Pressable>
+  );
+}
+
+/** Grille de tuiles, deux par ligne. */
+export function TileGrid({ children }: { children: ReactNode }) {
+  return <View style={styles.tileGrid}>{children}</View>;
+}
