@@ -20,6 +20,7 @@ const NATURE: Record<string, string> = {
   sale_payment: 'Encaissement vente', supplier_payment: 'Paiement fournisseur', advance: 'Avance fournisseur', income: 'Recette', expense: 'Dépense',
   obligation_in: 'Créance encaissée', obligation_out: 'Dette payée / prêt versé', loan_in: 'Emprunt reçu', loan_out: 'Remboursement emprunt',
   transfer_in: 'Transfert reçu', transfer_out: 'Transfert envoyé', closing_in: 'Écart de clôture (+)', closing_out: 'Écart de clôture (−)',
+  buyer_funds_out: 'Fonds remis à un acheteur', buyer_funds_in: 'Fonds rendus par un acheteur',
 };
 
 /** Détail d'un compte : solde, journal, clôture de caisse, rapprochement bancaire (Prompt 8 §2–§4, §13). */

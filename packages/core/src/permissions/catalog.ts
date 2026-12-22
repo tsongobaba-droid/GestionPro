@@ -38,6 +38,18 @@ export const PERMISSION_MODULES: readonly PermissionModule[] = [
     p('zones.manage', 'Gérer les zones et leurs affectations'),
     p('depots.manage', 'Gérer les dépôts et leurs affectations'),
   ] },
+  { key: 'personnel', label: 'Personnel et acheteurs', permissions: [
+    p('staff.read', 'Consulter le personnel', true),
+    p('staff.create', 'Créer un employé'),
+    p('staff.update', 'Modifier une fiche'),
+    p('staff.assign', 'Affecter une zone'),
+    p('staff.funds', 'Remettre et récupérer des fonds'),
+    p('staff.expenses', 'Valider les dépenses des acheteurs'),
+    p('budgets.override', 'Approuver un dépassement de budget'),
+    p('staff.commissions', 'Gérer et valider les commissions et primes'),
+    p('staff.payroll', 'Gérer les salaires'),
+    p('staff.performance', 'Consulter les objectifs et performances', true),
+  ] },
   { key: 'fournisseurs', label: 'Fournisseurs', permissions: [
     p('suppliers.read', 'Consulter', true),
     p('suppliers.create', 'Ajouter'),

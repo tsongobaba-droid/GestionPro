@@ -140,3 +140,21 @@ jamais à la livraison, pour ne pas le compter deux fois.
 - **Hors connexion** : opérations `finance.*` par la file d'envoi (identifiant unique, pas de doublon). Les soldes locaux
   sont marqués « provisoire ». Une sortie qui rend un solde négatif est enregistrée mais signalée en conflit.
 - Tests : `supabase/tests/007_finance.sql` et `packages/core/test/prompt8.test.ts`.
+
+## Personnel et acheteurs (Prompt 9)
+
+- **Employés** : fiche complète (fonction, contrat, salaire, dépôt, zone, responsable, statut actif / suspendu / inactif),
+  avec ou sans accès à l'application. Un **acheteur** est toujours relié à un compte ; son prix maximum devient une règle
+  de prix qui lui est propre (au-delà : blocage, avertissement ou autorisation exceptionnelle selon la politique de l'entreprise).
+- **Zones** : affectation permanente ou temporaire, une ou plusieurs zones selon le réglage, historique conservé.
+  Les achats gardent la zone réellement utilisée.
+- **Budget attribué ≠ argent remis ≠ dépense** : le budget est une autorisation ; la remise de fonds (`buyer_funds`) sort
+  de la caisse sans être une charge. **À justifier = reçu − (achats payés + avances + dépenses validées) − retourné.**
+- **Dépenses des acheteurs** (transport, carburant, repas…) : déclarées hors connexion, validées ou rejetées par un
+  responsable ; un dépassement de budget exige le droit « Approuver un dépassement ».
+- **Commissions et primes** configurables (par kg, par tonne, volume, respect du prix, qualité, objectif, plafond) :
+  calculées → validées → payées par la **fiche de paie** (dépense « salaires » réglée dans Finance).
+- **Objectifs et performances** : objectifs par jour / semaine / mois ramenés à la période, score sur 6 critères
+  (jamais la quantité seule), classement. **Alertes** neutres et configurables, **tableau de bord** et **11 rapports**.
+- **Espace acheteur** sur le téléphone, hors connexion ; un acheteur ne voit jamais les données d'un autre acheteur.
+- Tests : `supabase/tests/008_staff.sql` et `packages/core/test/prompt9.test.ts`.

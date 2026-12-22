@@ -42,6 +42,22 @@ export default function AppLayout() {
       <Stack.Screen name="finance/tableau" options={{ title: 'Tableau financier' }} />
       <Stack.Screen name="finance/rapports" options={{ title: 'Rapports financiers' }} />
       <Stack.Screen name="finance/reglages" options={{ title: 'Réglages financiers' }} />
+      <Stack.Screen name="personnel/index" options={{ title: 'Personnel et acheteurs' }} />
+      <Stack.Screen name="personnel/mon-espace" options={{ title: 'Mon espace acheteur' }} />
+      <Stack.Screen name="personnel/depense" options={{ title: 'Dépense' }} />
+      <Stack.Screen name="personnel/rapport-activite" options={{ title: 'Rapport d’activité' }} />
+      <Stack.Screen name="personnel/employes" options={{ title: 'Personnel' }} />
+      <Stack.Screen name="personnel/employe-form" options={{ title: 'Fiche employé' }} />
+      <Stack.Screen name="personnel/employe/[id]" options={{ title: 'Employé' }} />
+      <Stack.Screen name="personnel/depenses" options={{ title: 'Dépenses des acheteurs' }} />
+      <Stack.Screen name="personnel/commissions" options={{ title: 'Commissions et primes' }} />
+      <Stack.Screen name="personnel/salaires" options={{ title: 'Salaires' }} />
+      <Stack.Screen name="personnel/objectifs" options={{ title: 'Objectifs' }} />
+      <Stack.Screen name="personnel/performances" options={{ title: 'Performances' }} />
+      <Stack.Screen name="personnel/alertes" options={{ title: 'Alertes du personnel' }} />
+      <Stack.Screen name="personnel/tableau" options={{ title: 'Tableau du personnel' }} />
+      <Stack.Screen name="personnel/rapports" options={{ title: 'Rapports du personnel' }} />
+      <Stack.Screen name="personnel/reglages" options={{ title: 'Réglages du personnel' }} />
       <Stack.Screen name="taux" options={{ title: 'Taux de change' }} />
       <Stack.Screen name="synchronisation" options={{ title: 'Synchronisation' }} />
       <Stack.Screen name="entreprise" options={{ title: 'Entreprise' }} />
