@@ -51,6 +51,15 @@ export default function AdvanceScreen() {
         ))}
         {regs.length === 0 ? <Muted>Pas encore déduite d’une livraison. Elle le sera depuis le formulaire d’achat.</Muted> : null}
       </Card>
+      {can('finance.receipts') && advance.status === 'active' && advance.sync_state === 'synced' && Number(advance.remaining_amount) > 0 ? (
+        <Card>
+          <Subtitle>Le fournisseur rend l’argent</Subtitle>
+          <Muted>Si le fournisseur ne livre pas et rembourse l’avance en argent, enregistrez-le ici : le reliquat diminue et la caisse est créditée.</Muted>
+          <Button label="Remboursement en argent" variant="secondary" onPress={() => router.push({ pathname: '/finance/operation', params: {
+            kind: 'income', category: 'remboursement_avance', origin_type: 'advance', origin_id: advance.id, amount: advance.remaining_amount,
+            currency: advance.currency, counterparty: advance.supplier_name ?? '' } })} />
+        </Card>
+      ) : null}
       {can('advances.manage') && advance.status === 'active' && advance.sync_state === 'synced' && advance.settled_amount === '0.00' ? (
         <Card>
           <Subtitle>Annuler l’avance (erreur de saisie)</Subtitle>

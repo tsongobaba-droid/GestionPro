@@ -118,3 +118,25 @@ jamais à la livraison, pour ne pas le compter deux fois.
   (provisoire hors connexion), relevé de compte client, avoir. Rapports en PDF ou CSV (Excel).
 - Permissions : `sales.read`, `sales.create`, `sales.validate`, `customers.manage`,
   `sales.prices`, `sales.payments`, `sales.deliveries`, `sales.margins`.
+
+## Finance et trésorerie (Prompt 8)
+
+- **Comptes** : caisses, comptes bancaires et Mobile Money, chacun dans une seule devise (FC ou USD), avec code, responsable,
+  emplacement, solde d'ouverture et seuil d'alerte. Le solde n'est jamais saisi : il est calculé
+  (ouverture + mouvements). Aucun identifiant ni mot de passe bancaire n'est stocké.
+- **Grand livre unique** (`app.account_ledger`) : paiements fournisseurs, avances, encaissements clients et mouvements
+  financiers sont lus à leur source, jamais recopiés, donc pas de double comptage.
+- **Recettes et dépenses** par catégorie (système et personnalisées). Une entrée d'argent n'est pas un chiffre d'affaires.
+  Une dépense non payée est une dette et ne touche pas la trésorerie. Au-delà du seuil, une dépense attend sa validation.
+  Les catégories tenues par d'autres modules (achats, ventes, emprunts) sont refusées en saisie manuelle.
+- **Multi-devise** : la devise d'origine et le taux du jour sont conservés sur chaque paiement ; rien n'est recalculé.
+- **Transferts internes** : ni recette ni dépense ; les frais deviennent une dépense financière séparée.
+- **Dettes, autres créances, prêts accordés, emprunts** : échéances, remboursements partiels, capital séparé des intérêts.
+  Les fonds propres ne se remboursent pas. Une avance fournisseur peut être remboursée en argent (recette liée à l'avance).
+- **Clôture de caisse** : solde théorique contre solde compté, écart justifié, validation par un responsable (recalcul
+  serveur). La clôture validée est figée, l'écart est régularisé par un mouvement tracé, la période devient non modifiable.
+- **Rapprochement bancaire**, **compte de résultat** par devise (prévisionnel / provisoire / réalisé),
+  **tableau de bord** filtrable, **alertes** et **14 rapports** (PDF / Excel).
+- **Hors connexion** : opérations `finance.*` par la file d'envoi (identifiant unique, pas de doublon). Les soldes locaux
+  sont marqués « provisoire ». Une sortie qui rend un solde négatif est enregistrée mais signalée en conflit.
+- Tests : `supabase/tests/007_finance.sql` et `packages/core/test/prompt8.test.ts`.

@@ -15,3 +15,4 @@ export * from './pricing/price-rules';
 export * from './purchases/purchase';
 export * from './stock/stock';
 export * from './sales/sales';
+export * from './finance/finance';

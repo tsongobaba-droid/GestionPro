@@ -27,6 +27,21 @@ export default function AppLayout() {
     >
       <Stack.Screen name="index" options={{ title: 'CACAO PROFIT' }} />
       <Stack.Screen name="gestion" options={{ title: 'Gestion' }} />
+      <Stack.Screen name="finance/index" options={{ title: 'Finance' }} />
+      <Stack.Screen name="finance/comptes" options={{ title: 'Caisses et comptes' }} />
+      <Stack.Screen name="finance/compte-form" options={{ title: 'Compte' }} />
+      <Stack.Screen name="finance/compte/[id]" options={{ title: 'Compte' }} />
+      <Stack.Screen name="finance/operation" options={{ title: 'Recette ou dépense' }} />
+      <Stack.Screen name="finance/operations" options={{ title: 'Recettes et dépenses' }} />
+      <Stack.Screen name="finance/transferts" options={{ title: 'Transferts' }} />
+      <Stack.Screen name="finance/dettes" options={{ title: 'Dettes' }} />
+      <Stack.Screen name="finance/creances" options={{ title: 'Créances' }} />
+      <Stack.Screen name="finance/emprunts" options={{ title: 'Emprunts' }} />
+      <Stack.Screen name="finance/clotures" options={{ title: 'Clôtures de caisse' }} />
+      <Stack.Screen name="finance/resultats" options={{ title: 'Résultats' }} />
+      <Stack.Screen name="finance/tableau" options={{ title: 'Tableau financier' }} />
+      <Stack.Screen name="finance/rapports" options={{ title: 'Rapports financiers' }} />
+      <Stack.Screen name="finance/reglages" options={{ title: 'Réglages financiers' }} />
       <Stack.Screen name="taux" options={{ title: 'Taux de change' }} />
       <Stack.Screen name="synchronisation" options={{ title: 'Synchronisation' }} />
       <Stack.Screen name="entreprise" options={{ title: 'Entreprise' }} />
