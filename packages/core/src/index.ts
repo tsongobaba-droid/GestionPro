@@ -17,3 +17,4 @@ export * from './stock/stock';
 export * from './sales/sales';
 export * from './finance/finance';
 export * from './staff/staff';
+export * from './analytics/analytics';

@@ -116,6 +116,8 @@ export const PERMISSION_MODULES: readonly PermissionModule[] = [
     p('reports.operational', 'Rapports opérationnels', true),
     p('reports.financial', 'Rapports financiers', true),
     p('reports.export', 'Exporter les rapports', true),
+    p('reports.dashboard', 'Consulter le tableau de bord général et les analyses', true),
+    p('analytics.settings', 'Régler les indicateurs, objectifs et seuils d’alerte'),
   ] },
   { key: 'intelligence', label: 'Intelligence', permissions: [
     p('intelligence.simulate', 'Effectuer des simulations', true),

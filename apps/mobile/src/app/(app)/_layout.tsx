@@ -58,6 +58,21 @@ export default function AppLayout() {
       <Stack.Screen name="personnel/tableau" options={{ title: 'Tableau du personnel' }} />
       <Stack.Screen name="personnel/rapports" options={{ title: 'Rapports du personnel' }} />
       <Stack.Screen name="personnel/reglages" options={{ title: 'Réglages du personnel' }} />
+      <Stack.Screen name="analyse/index" options={{ title: 'Tableau de bord général' }} />
+      <Stack.Screen name="analyse/achats" options={{ title: 'Analyse des achats' }} />
+      <Stack.Screen name="analyse/sechage" options={{ title: 'Séchage et rendement' }} />
+      <Stack.Screen name="analyse/stocks" options={{ title: 'Analyse des stocks' }} />
+      <Stack.Screen name="analyse/ventes" options={{ title: 'Analyse des ventes' }} />
+      <Stack.Screen name="analyse/finance" options={{ title: 'Analyse financière' }} />
+      <Stack.Screen name="analyse/rentabilite" options={{ title: 'Rentabilité' }} />
+      <Stack.Screen name="analyse/acheteurs" options={{ title: 'Acheteurs de terrain' }} />
+      <Stack.Screen name="analyse/zones" options={{ title: 'Comparaison des zones' }} />
+      <Stack.Screen name="analyse/kpi" options={{ title: 'Indicateurs (KPI)' }} />
+      <Stack.Screen name="analyse/comparaison" options={{ title: 'Comparer deux périodes' }} />
+      <Stack.Screen name="analyse/alertes" options={{ title: 'Alertes' }} />
+      <Stack.Screen name="analyse/qualite" options={{ title: 'Fiabilité des données' }} />
+      <Stack.Screen name="analyse/rapports" options={{ title: 'Rapports de gestion' }} />
+      <Stack.Screen name="analyse/reglages" options={{ title: 'Seuils et objectifs' }} />
       <Stack.Screen name="taux" options={{ title: 'Taux de change' }} />
       <Stack.Screen name="synchronisation" options={{ title: 'Synchronisation' }} />
       <Stack.Screen name="entreprise" options={{ title: 'Entreprise' }} />

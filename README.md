@@ -158,3 +158,29 @@ jamais à la livraison, pour ne pas le compter deux fois.
   (jamais la quantité seule), classement. **Alertes** neutres et configurables, **tableau de bord** et **11 rapports**.
 - **Espace acheteur** sur le téléphone, hors connexion ; un acheteur ne voit jamais les données d'un autre acheteur.
 - Tests : `supabase/tests/008_staff.sql` et `packages/core/test/prompt9.test.ts`.
+
+## Tableau de bord et analyses (Prompt 10)
+
+Aucune nouvelle saisie : tout est lu dans les achats, le séchage, les stocks, les ventes, la finance et le personnel.
+
+- **Tableau de bord général** (tuile « Tableau de bord ») : achats, séchage, stocks, ventes, finance et rentabilité de
+  la période. Filtres : période (aujourd'hui, semaine, mois, trimestre, année, période personnalisée…), dépôt, zone,
+  acheteur, fournisseur, client, lot, qualité et devise.
+- **Analyses détaillées** : achats, séchage et rendement, stocks, ventes, finance, rentabilité, acheteurs et zones,
+  avec des graphiques simples et un accès direct aux opérations (lot, client, dépôt, transfert…).
+- **Formules** (les mêmes dans `packages/core/src/analytics` et dans la base) :
+  - prix moyen = montant total ÷ kg (moyenne **pondérée**, jamais la moyenne des prix) ;
+  - rendement = Σ poids sec réel ÷ Σ poids humide initial (lots terminés, pondéré par les volumes) ;
+  - coût du kg sec = coût total du lot (achats affectés + frais) ÷ poids sec réel ;
+  - marge brute = chiffre d'affaires net − coût des kg vendus ; résultat = marge − charges d'exploitation − charges financières.
+- **Toujours distingués** : kg achetés / kg secs, stock physique / disponible, chiffre d'affaires / bénéfice,
+  recettes / encaissements, dépenses engagées / payées, résultat estimé (lot ouvert) / réel (lot clôturé) / prévisionnel.
+- **Lot mélangé** : aucune perte ni marge n'est attribuée à un fournisseur quand son cacao est mélangé à celui d'autres.
+- **FC et USD jamais additionnés** ; sans taux de change enregistré, la valeur convertie est « non disponible ».
+- **Fiabilité** : chaque chiffre porte un statut (confirmé, estimé, provisoire, incomplet, non disponible) ; contrôles de
+  cohérence (stock négatif, paiement au-delà du dû, achat sans dépôt, lot sans poids final, transfert non reçu…).
+- **12 indicateurs** documentés (définition, formule, source, évolution, objectif et seuils), **comparaison de deux
+  périodes** sans pourcentage trompeur, **alertes** neutres et configurables, **13 rapports** en PDF et Excel.
+- Permissions : « Consulter le tableau de bord » (`reports.dashboard`) et « Régler les indicateurs »
+  (`analytics.settings`) ; la finance et la rentabilité demandent en plus `reports.financial` ou `finance.read`.
+- Tests : `supabase/tests/009_analytics.sql` et `packages/core/test/prompt10.test.ts`.
