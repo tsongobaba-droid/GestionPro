@@ -73,6 +73,21 @@ export default function AppLayout() {
       <Stack.Screen name="analyse/qualite" options={{ title: 'Fiabilité des données' }} />
       <Stack.Screen name="analyse/rapports" options={{ title: 'Rapports de gestion' }} />
       <Stack.Screen name="analyse/reglages" options={{ title: 'Seuils et objectifs' }} />
+      <Stack.Screen name="intelligence/index" options={{ title: 'CACAO PROFIT INTELLIGENCE' }} />
+      <Stack.Screen name="intelligence/rentabilite" options={{ title: 'Rentabilité avant achat' }} />
+      <Stack.Screen name="intelligence/rendement" options={{ title: 'Calculateur de rendement' }} />
+      <Stack.Screen name="intelligence/prix-max" options={{ title: 'Prix maximum d’achat' }} />
+      <Stack.Screen name="intelligence/prix-vente" options={{ title: 'Simulateur de prix de vente' }} />
+      <Stack.Screen name="intelligence/scenarios" options={{ title: 'Scénarios A, B, C' }} />
+      <Stack.Screen name="intelligence/zones" options={{ title: 'Zones : où acheter' }} />
+      <Stack.Screen name="intelligence/fournisseurs" options={{ title: 'Analyse des fournisseurs' }} />
+      <Stack.Screen name="intelligence/risques" options={{ title: 'Analyse des risques' }} />
+      <Stack.Screen name="intelligence/seuil" options={{ title: 'Seuil de rentabilité' }} />
+      <Stack.Screen name="intelligence/tresorerie" options={{ title: 'Capacité d’achat' }} />
+      <Stack.Screen name="intelligence/opportunites" options={{ title: 'Comparer des offres' }} />
+      <Stack.Screen name="intelligence/assistant" options={{ title: 'Assistant d’analyse' }} />
+      <Stack.Screen name="intelligence/historique" options={{ title: 'Historique des simulations' }} />
+      <Stack.Screen name="intelligence/rapports" options={{ title: 'Rapports intelligents' }} />
       <Stack.Screen name="taux" options={{ title: 'Taux de change' }} />
       <Stack.Screen name="synchronisation" options={{ title: 'Synchronisation' }} />
       <Stack.Screen name="entreprise" options={{ title: 'Entreprise' }} />

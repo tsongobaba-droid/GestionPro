@@ -184,3 +184,30 @@ Aucune nouvelle saisie : tout est lu dans les achats, le séchage, les stocks, l
 - Permissions : « Consulter le tableau de bord » (`reports.dashboard`) et « Régler les indicateurs »
   (`analytics.settings`) ; la finance et la rentabilité demandent en plus `reports.financial` ou `finance.read`.
 - Tests : `supabase/tests/009_analytics.sql` et `packages/core/test/prompt10.test.ts`.
+
+## CACAO PROFIT Intelligence (Prompt 11)
+
+Tuile « Intelligence » : calculer **avant** d'acheter, avec les données déjà saisies (aucune nouvelle saisie).
+
+- **Hors connexion** (📴) : rentabilité avant achat, rendement, prix maximum, prix de vente, scénarios A/B/C, risques,
+  seuil de rentabilité et comparaison d'offres. Les simulations s'enregistrent sur le téléphone et partent à la
+  synchronisation (opérations `simulation.save` et `simulation.decision`). Le contexte historique (rendement corrigé,
+  prix de vente moyen, trésorerie si autorisé) est copié à chaque synchronisation.
+- **Connexion nécessaire** (🌐) : zones, fournisseurs, capacité d'achat, assistant, historique et rapports.
+- **Formules** (dans `packages/core/src/intelligence`, testées avec des résultats connus) :
+  - poids sec théorique = poids humide × (100 − humidité initiale) ÷ (100 − humidité cible) ; 1 000 kg à 12 % → 8 % = 956,52 kg ;
+  - estimation corrigée = poids théorique × (Σ poids réel ÷ Σ poids théorique de vos lots terminés), seulement à partir de 3 lots ;
+  - coût du kg sec = (achat + frais) ÷ kg secs ; bénéfice = chiffre d'affaires − coût total ;
+  - prix maximum = (chiffre d'affaires prévu − autres coûts − bénéfice minimum) ÷ kg humides (exemple du cahier : 3,95) ;
+  - seuil : quantité minimale = coûts fixes ÷ (prix − coût variable du kg).
+- **Jamais inventé** : une donnée absente reste « non disponible » ; un risque sans donnée n'est pas évalué ; un
+  fournisseur avec moins de 3 livraisons n'est pas noté ; une zone avec moins de 3 lots n'est pas désignée meilleure.
+- **Capacité d'achat** par devise : disponible (caisses, banques, Mobile Money) − engagé (dettes ≤ 30 jours, budgets des
+  acheteurs, dépenses en attente, engagements) ; les créances clients ne sont jamais comptées comme argent disponible.
+- **Assistant** : moteur interne déterministe (aucune clé d'IA externe) ; réponses séparées en faits, estimations,
+  recommandations et données manquantes, selon les droits de l'utilisateur ; questions journalisées.
+- **Recommandations** (acheter, négocier, refuser, vérifier l'humidité ou la qualité, comparer une zone…) avec raison,
+  données, hypothèses, confiance et risques. Elles ne déclenchent jamais d'achat ni de paiement.
+- **Sécurité** : simulations privées par défaut (partage volontaire), isolement des entreprises, analyses sensibles
+  journalisées (`intelligence_queries`). Permissions `intelligence.simulate`, `intelligence.analyses`, `intelligence.recommendations`.
+- **9 rapports** en PDF et Excel. Tests : `supabase/tests/010_intelligence.sql` et `packages/core/test/prompt11.test.ts`.
