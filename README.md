@@ -211,3 +211,27 @@ Tuile « Intelligence » : calculer **avant** d'acheter, avec les données déj�
 - **Sécurité** : simulations privées par défaut (partage volontaire), isolement des entreprises, analyses sensibles
   journalisées (`intelligence_queries`). Permissions `intelligence.simulate`, `intelligence.analyses`, `intelligence.recommendations`.
 - **9 rapports** en PDF et Excel. Tests : `supabase/tests/010_intelligence.sql` et `packages/core/test/prompt11.test.ts`.
+
+## Notifications, alertes et rappels (Prompt 12)
+
+Tuile « 🔔 Notifications » sur l'accueil, avec le nombre de messages non lus et un bouton rouge si une alerte critique attend.
+
+- **Créées par le serveur** à partir des opérations réelles. Il y a deux sources :
+  - des déclencheurs, qui réagissent tout de suite : achat (même saisi hors ligne puis synchronisé), prix au-dessus du maximum, paiement partiel, annulation, lot, séchage terminé, rendement bas, transfert à réceptionner, écart de poids, encaissement, grosse dépense, écart de clôture, budget presque épuisé ou dépassé, fonds remis, changement de rôle ou de permissions, nouvel appareil ;
+  - un contrôle régulier, lancé à chaque synchronisation (au plus tous les ¼ h) et **toutes les heures par pg_cron**. Il surveille les créances échues, les dettes et échéances de prêt, les avances anciennes, les soldes faibles, les stocks faibles ou négatifs, les retards de transfert, les séchages trop longs, les poids finaux non saisis, les justificatifs en attente et l'abonnement qui expire.
+
+  La liste complète des règles est dans `packages/core/src/notifications` (`NOTIFICATION_RULES`) et dans l'écran « Règles ».
+- **Destinataires** choisis selon les permissions, les dépôts et les zones affectés. Un acheteur ne voit jamais les opérations d'un autre acheteur. Le magasinier reçoit les alertes de **ses** dépôts. Les informations financières ne vont qu'aux personnes autorisées. Les entreprises sont strictement isolées.
+- **Pas de doublon** :
+  - une situation ouverte est regroupée (compteur), et la base garantit l'unicité ;
+  - les rappels sont espacés : 24 h, puis 48 h, puis 96 h, au maximum une fois par semaine ;
+  - une situation importante non réglée après 72 h est **transmise à la direction**, une seule fois ;
+  - une situation qui disparaît est résolue automatiquement.
+- **Actions**, possibles même hors connexion (opération `notification.update`, jamais appliquée deux fois) : lue, tout lire, accusé de réception, reporter, archiver, résoudre. **Lire n'est pas résoudre.**
+- **Préférences** de chacun : catégories, sonnerie du téléphone selon la priorité, heures calmes. Une alerte critique de sécurité est toujours conservée. L'entreprise règle les délais, les rappels, l'escalade, les catégories et les canaux (permission `notifications.settings`).
+- **Commentaires** sur les achats, lots, ventes, transferts, dépenses… (opération `comment.create`) : commentaire, observation, demande de justification ou de validation, différence de poids. Seules les personnes qui voient l'opération les lisent et en sont prévenues.
+- **Envois et historique** :
+  - Sur le téléphone, l'envoi passe par la fonction serveur `supabase/functions/notify-dispatch` (Expo Push), protégée par le secret `DISPATCH_SECRET`. Elle doit être déployée et nécessite la version installée de l'application : Expo Go ne reçoit pas ces notifications.
+  - SMS, e-mail et WhatsApp sont prêts, mais **aucun prestataire n'est supposé**. Sans prestataire, l'envoi est noté « Échec : aucun prestataire configuré ».
+  - Statuts possibles : en attente, envoyé, confirmé, échec, nouvelle tentative (5 essais espacés). Un envoi n'est jamais marqué « confirmé » sans confirmation du prestataire.
+- Tests : `supabase/tests/011_notifications.sql` (10 scénarios du cahier) et `packages/core/test/prompt12.test.ts`.

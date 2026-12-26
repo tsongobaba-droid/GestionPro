@@ -11,6 +11,7 @@ import { label, useLocal, useRefs } from '../../../purchases/refs';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Field, ListItem, Loading, Muted, Screen, Stat, StatRow, Subtitle, Tag, Title } from '../../../ui/components';
 import { formatDate, formatDateTime, formatKg } from '../../../ui/format';
+import { CommentsCard } from '../../../notifications/components';
 
 const NEXT: { to: LotStatus; label: string; perm: string }[] = [
   { to: 'waiting', label: 'Mettre en attente de séchage', perm: 'drying.manage' },
@@ -151,6 +152,7 @@ export default function LotScreen() {
           ) : null}
         </Card>
       ) : null}
+      <Card><CommentsCard refType="lot" refId={id} /></Card>
     </Screen>
   );
 }

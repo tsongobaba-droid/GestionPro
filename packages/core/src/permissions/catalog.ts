@@ -127,6 +127,8 @@ export const PERMISSION_MODULES: readonly PermissionModule[] = [
   { key: 'securite', label: 'Sécurité', permissions: [
     p('audit.read', 'Consulter toutes les activités', true),
     p('devices.manage', 'Gérer les appareils'),
+    p('notifications.settings', 'Régler les notifications de l’entreprise'),
+    p('notifications.deliveries', 'Consulter l’historique des envois', true),
   ] },
 ];
 

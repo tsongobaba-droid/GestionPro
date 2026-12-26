@@ -19,3 +19,4 @@ export * from './finance/finance';
 export * from './staff/staff';
 export * from './analytics/analytics';
 export * from './intelligence/intelligence';
+export * from './notifications/notifications';

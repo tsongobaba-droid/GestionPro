@@ -24,6 +24,7 @@ import {
 } from '../../../ui/components';
 import { formatAmount, formatDateTime, formatKg, formatPrice, parseAmount } from '../../../ui/format';
 import type { BudgetRow } from '../index';
+import { CommentsCard } from '../../../notifications/components';
 
 /** Détail d'un achat : montants, paiements, avances, reçu, justificatifs, corrections. */
 export default function PurchaseScreen() {
@@ -280,6 +281,8 @@ export default function PurchaseScreen() {
                   onPress={() => void run(() => rpc('cancel_purchase', { p_purchase: p.id, p_reason: cancelReason }), 'Achat annulé.')} />
         </Card>
       ) : null}
+
+      {confirmed ? <Card><CommentsCard refType="purchase" refId={p.id} /></Card> : null}
     </Screen>
   );
 }

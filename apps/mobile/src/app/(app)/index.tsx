@@ -1,4 +1,4 @@
-import { budgetAlert, dec, selectPriceRule, type BudgetAlert, type PriceRule } from '@cacao/core';
+import { budgetAlert, dec, selectPriceRule, unreadCount, type BudgetAlert, type PriceRule } from '@cacao/core';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Text } from 'react-native';
@@ -11,6 +11,7 @@ import { useSync } from '../../sync/sync-context';
 import { Banner, Button, Card, Choice, Muted, Screen, Stat, StatRow, Subtitle, Tag, Tile, TileGrid, Title } from '../../ui/components';
 import { formatAmount, formatKg } from '../../ui/format';
 import { useLocal } from '../../purchases/refs';
+import { loadNotifications } from '../../notifications/store';
 import { colors } from '../../ui/theme';
 
 export interface BudgetRow {
@@ -40,6 +41,7 @@ const ALERT_TONE: Record<BudgetAlert, 'success' | 'warning' | 'danger' | 'info'>
   ok: 'success', low: 'warning', exhausted: 'danger', exceeded: 'danger', needs_allocation: 'info',
 };
 const fmt = formatAmount;
+const nowDate = () => new Date();
 
 /** Tableau de bord adapté au profil (Prompt 3 §13) : seules les informations autorisées sont affichées. */
 export default function HomeScreen() {
@@ -54,6 +56,9 @@ export default function HomeScreen() {
   const myPurchasesToday = useLocal((db) => db.getAllAsync<{ net_kg: string }>(
     "SELECT net_kg FROM purchases WHERE company_id = ? AND buyer_id = ? AND status IN ('validated','pending_approval') AND purchased_at >= ?",
     [companyId, userId, new Date(new Date().setHours(0, 0, 0, 0)).toISOString()]), [], [companyId, userId]);
+  const notifs = useLocal((db) => loadNotifications(db, companyId, userId), { at: null, items: [] }, [companyId, userId]);
+  const unread = unreadCount(notifs.items, nowDate());
+  const criticalUnread = notifs.items.filter((n) => n.status === 'unread' && n.priority === 'critical').length;
   const name = (session?.user.user_metadata?.full_name as string | undefined) ?? session?.user.email ?? '';
   const go = (href: Href) => () => router.push(href);
 
@@ -106,6 +111,9 @@ export default function HomeScreen() {
 
       {!active.writable ? <Banner kind="warning">{tr.labels.readOnly}</Banner> : null}
       {!isOnline ? <Banner kind="warning">{tr.sync.offlineHint}</Banner> : null}
+      {criticalUnread ? (
+        <Button label={`🚨 ${criticalUnread} alerte(s) critique(s) à lire`} onPress={go('/notifications')} />
+      ) : null}
 
       {isBuyer ? (
         <Card>
@@ -129,6 +137,8 @@ export default function HomeScreen() {
       ) : null}
 
       <TileGrid>
+        <Tile icon="🔔" label="Notifications" hint={unread ? `${unread} non lue(s)` : 'Alertes et rappels'} badge={unread ? String(unread) : null}
+              tone={criticalUnread ? 'gold' : undefined} onPress={go('/notifications')} />
         {isBuyer ? <Tile icon="➕" label="Nouvel achat" hint="Acheter du cacao" tone="green" onPress={go('/achats/nouveau')} /> : null}
         {can('purchases.read') || isBuyer ? <Tile icon="🛒" label="Achats" hint="Liste et reçus" badge={todayCount ? String(todayCount) : null} onPress={go('/achats')} /> : null}
         {can('suppliers.read') || can('suppliers.create') ? <Tile icon="👥" label="Fournisseurs" hint="Planteurs, coopératives" onPress={go('/fournisseurs')} /> : null}

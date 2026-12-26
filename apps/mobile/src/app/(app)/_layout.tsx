@@ -27,6 +27,11 @@ export default function AppLayout() {
     >
       <Stack.Screen name="index" options={{ title: 'CACAO PROFIT' }} />
       <Stack.Screen name="gestion" options={{ title: 'Gestion' }} />
+      <Stack.Screen name="notifications/index" options={{ title: 'Notifications' }} />
+      <Stack.Screen name="notifications/[id]" options={{ title: 'Notification' }} />
+      <Stack.Screen name="notifications/preferences" options={{ title: 'Mes préférences' }} />
+      <Stack.Screen name="notifications/reglages" options={{ title: 'Règles des notifications' }} />
+      <Stack.Screen name="notifications/envois" options={{ title: 'Historique des envois' }} />
       <Stack.Screen name="finance/index" options={{ title: 'Finance' }} />
       <Stack.Screen name="finance/comptes" options={{ title: 'Caisses et comptes' }} />
       <Stack.Screen name="finance/compte-form" options={{ title: 'Compte' }} />

@@ -11,6 +11,7 @@ import { salesOp } from '../../../sales/store';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Muted, Screen, Stat, StatRow, Subtitle, Tag, Title } from '../../../ui/components';
 import { formatAmount, formatDate, formatDateTime, formatKg, parseAmount } from '../../../ui/format';
+import { CommentsCard } from '../../../notifications/components';
 
 interface Margin {
   revenue: string; cocoa_cost: string | null; direct_costs: string; margin: string | null; margin_pct: string | null; kind: string; note: string;
@@ -270,6 +271,7 @@ export default function SaleScreen() {
           <Muted>Impossible si des paiements, livraisons ou retours existent : annulez-les d’abord. L’historique est conservé.</Muted>
         </Card>
       ) : null}
+      <Card><CommentsCard refType="sale" refId={sale.id} /></Card>
     </Screen>
   );
 }

@@ -9,6 +9,7 @@ import { pullStockData } from '../stock/store';
 import { pullSalesData } from '../sales/store';
 import { pullFinanceData } from '../finance/store';
 import { pullIntelligenceData } from '../intelligence/store';
+import { pullNotifications } from '../notifications/store';
 import { pullStaffData } from '../staff/store';
 
 /** Transport réel : fonction PostgreSQL `sync_push` (idempotente, validée côté serveur). */
@@ -115,6 +116,7 @@ export async function runSync(
     await pullFinanceData(db, params.companyId, params.permissions ?? []);
     await pullStaffData(db, params.companyId, params.permissions ?? []);
     await pullIntelligenceData(db, params.companyId, params.permissions ?? []);
+    await pullNotifications(db, params.companyId);
   }
   return log;
 }
