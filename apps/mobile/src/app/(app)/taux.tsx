@@ -6,6 +6,7 @@ import { useSession } from '../../auth/session-context';
 import { enqueue } from '../../db/outbox-store';
 import { useLocalQuery } from '../../db/use-local-query';
 import { t } from '../../i18n';
+import { errorText, rpc } from '../../lib/api';
 import { useSync } from '../../sync/sync-context';
 import { Banner, Button, Card, Field, Muted, Screen, Title } from '../../ui/components';
 import { colors } from '../../ui/theme';
@@ -40,12 +41,15 @@ export default function ExchangeRatesScreen() {
   const tr = t();
   const db = useSQLiteContext();
   const { session, active, deviceId, can } = useSession();
-  const { notifyChange, version } = useSync();
+  const { notifyChange, version, isOnline } = useSync();
   const [rate, setRate] = useState('');
   const [date, setDate] = useState(today());
   const [errors, setErrors] = useState<{ rate?: string | null; date?: string | null }>({});
   const [busy, setBusy] = useState(false);
   const allowed = can('exchange_rates.manage');
+  const [cancelling, setCancelling] = useState<string | null>(null);
+  const [reason, setReason] = useState('');
+  const [message, setMessage] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
 
   const companyId = active?.company_id ?? null;
   const query = useCallback(async (): Promise<RateRow[]> => {
@@ -91,8 +95,27 @@ export default function ExchangeRatesScreen() {
     notifyChange();
   }
 
+  /** Un taux faux est annulé avec un motif, jamais effacé : les opérations déjà faites gardent le taux de leur date. */
+  async function cancelRate(id: string) {
+    setBusy(true);
+    setMessage(null);
+    try {
+      await rpc('cancel_exchange_rate', { p_rate: id, p_reason: reason });
+      await db.runAsync('UPDATE exchange_rates SET cancelled_at = ? WHERE id = ?', [new Date().toISOString(), id]);
+      setCancelling(null);
+      setReason('');
+      setMessage({ kind: 'success', text: 'Taux annulé. Enregistrez maintenant le bon taux.' });
+      notifyChange();
+    } catch (x) {
+      setMessage({ kind: 'error', text: errorText(x) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <Screen>
+      {message ? <Banner kind={message.kind}>{message.text}</Banner> : null}
       <Card>
         <Title>{tr.rates.title}</Title>
         <Muted>{tr.rates.intro}</Muted>
@@ -129,6 +152,15 @@ export default function ExchangeRatesScreen() {
             <Text style={{ color: status.color, fontSize: 13 }}>
               {r.cancelled_at ? 'Annulé' : status.label}
             </Text>
+            {allowed && isOnline && r.sync_state === 'synced' && !r.cancelled_at && cancelling !== r.id
+              ? <Button label="Annuler ce taux (erreur de saisie)" variant="link" onPress={() => { setCancelling(r.id); setReason(''); }} /> : null}
+            {cancelling === r.id ? (
+              <>
+                <Field label="Motif de l’annulation" value={reason} onChangeText={setReason} maxLength={200} />
+                <Button label="Confirmer l’annulation" variant="secondary" loading={busy} disabled={reason.trim().length < 3} onPress={() => void cancelRate(r.id)} />
+                <Button label="Retour" variant="link" onPress={() => setCancelling(null)} />
+              </>
+            ) : null}
           </Card>
         );
       })}

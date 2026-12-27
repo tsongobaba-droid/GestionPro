@@ -47,6 +47,7 @@ export default function KtsHome() {
         <Tile icon="🎁" label="Promotions" hint="Codes et réductions" onPress={go('/kts/promotions')} />
         <Tile icon="⚙️" label="Réglages" hint="Essai, tolérance, paiements" onPress={go('/kts/reglages')} />
         {me.data.permissions.includes('security.read') ? <Tile icon="🛡️" label="Sécurité" hint="Incidents, sessions, sauvegardes" badge={me.data.alerts ? String(me.data.alerts) : null} tone={me.data.alerts ? 'gold' : undefined} onPress={go('/kts/securite')} /> : null}
+        <Tile icon="📱" label="Versions" hint="Mises à jour et nouveautés" onPress={go('/kts/versions')} />
         <Tile icon="📜" label="Journal" hint="Actions des administrateurs" onPress={go('/kts/journal')} />
       </TileGrid>
       <Card>

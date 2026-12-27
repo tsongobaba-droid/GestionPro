@@ -51,6 +51,9 @@ const TABLES: Record<string, Row[]> = {
   depots: [{ id: id(60), name: 'Dépôt Beni', zone_id: id(50), status: 'active' }, { id: id(61), name: 'Dépôt Butembo', zone_id: null, status: 'active' }],
   cash_accounts: [{ id: id(70), name: 'Caisse principale', kind: 'caisse', currency: 'USD', status: 'active' }, { id: id(71), name: 'M-Pesa', kind: 'mobile_money', currency: 'CDF', status: 'active' }],
   price_rules: [{ id: id(80), currency: 'USD', indicativePrice: '1.25', maxPrice: '1.40', zoneId: null, userId: null, roleId: null, validFrom: '2026-01-01', validTo: null, createdAt: ago(900), cancelledAt: null }],
+  exchange_rates: [{ id: id(95), company_id: COMPANY, from_currency: 'USD', to_currency: 'CDF', rate: '28500', rate_date: '2026-12-27', cancelled_at: null, created_at: ago(2) },
+    { id: id(96), company_id: COMPANY, from_currency: 'USD', to_currency: 'CDF', rate: '2850', rate_date: '2026-12-26', cancelled_at: null, created_at: ago(26) }],
+  app_releases: [{ version: '0.2.0', released_on: '2026-12-27', notes: 'Annulation d’un taux mal saisi. Écran Stock plus rapide.', important: true, download_url: 'https://exemple.test/cacao.apk', published: true }],
   company_settings: [{ max_price_policy: 'approval' }], companies: [{ id: COMPANY, name: 'Cacao du Kivu', type: 'entreprise', default_currency: 'USD', status: 'active', created_at: ago(4000), country: 'CD', city: 'Beni' }],
 };
 const RPC: Record<string, unknown> = {

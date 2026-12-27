@@ -25,3 +25,4 @@ export * from './security/security';
 export * from './navigation/navigation';
 export * from './net/timeout';
 export * from './money/totals';
+export * from './app/version';

@@ -38,6 +38,7 @@ export default function AppLayout() {
           <Stack.Screen name="kts/formules" options={{ title: 'Formules et prix' }} />
           <Stack.Screen name="kts/formule/[code]" options={{ title: 'Formule' }} />
           <Stack.Screen name="kts/promotions" options={{ title: 'Promotions' }} />
+          <Stack.Screen name="kts/versions" options={{ title: 'Versions' }} />
           <Stack.Screen name="kts/reglages" options={{ title: 'Réglages commerciaux' }} />
           <Stack.Screen name="kts/journal" options={{ title: 'Journal' }} />
           <Stack.Screen name="notifications/index" options={{ title: 'Notifications' }} />

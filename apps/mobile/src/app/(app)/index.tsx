@@ -12,6 +12,7 @@ import { useSync } from '../../sync/sync-context';
 import { Banner, Button, Card, ListItem, Muted, Screen, Subtitle, Tile, TileGrid } from '../../ui/components';
 import { Icon } from '../../ui/icon';
 import { QuickActions, useUnread } from '../../ui/navigation';
+import { UpdateNotice } from '../../ui/update-notice';
 import { colors, font, radius, shadow, spacing } from '../../ui/theme';
 
 export { ErrorScreen as ErrorBoundary } from '../../ui/error-screen';
@@ -66,6 +67,7 @@ export default function HomeScreen() {
       </View>
 
       <QuickActions />
+      <UpdateNotice />
 
       {mfaMissing ? <Button label="🔐 Activer la double vérification exigée par l’entreprise" onPress={go('/securite')} /> : null}
       {!active.writable && !mfaMissing ? (

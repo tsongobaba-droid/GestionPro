@@ -26,6 +26,7 @@ npm run test:e2e     # si la synchronisation ou les droits changent
 |---|---|
 | Calculs et règles | `packages/core/test` |
 | Base, droits, isolement, vitesse | `supabase/tests` (toujours annulés à la fin) |
+| Gros volumes (base locale jetable) | `npm run test:volumes` |
 | Parcours complets, hors connexion, conflits | `scripts/test-e2e.mjs` |
 | Écrans avec données fictives | `npm run preview --workspace apps/mobile` |
 
@@ -45,6 +46,8 @@ npm run test:e2e     # si la synchronisation ou les droits changent
 | Production | projet Supabase actuel | réelles |
 
 Tant que le projet de développement n'existe pas, `test:db` et `test:e2e` s'exécutent sur le projet actuel : les premiers sont annulés, les seconds suppriment ce qu'ils créent. **Créer le second projet avant d'accueillir de vrais clients.**
+
+Procédure complète, version Android et retour arrière : [deploiement.md](deploiement.md).
 
 ## Changer la base
 

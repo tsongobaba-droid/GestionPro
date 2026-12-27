@@ -23,6 +23,7 @@ function runFile(file) {
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], shell: process.platform === 'win32' },
     );
   } catch (e) {
+    if (e.code === 'ENOENT') throw new Error('Outil « supabase » introuvable : npm install --global supabase');
     return `${e.stdout ?? ''}${e.stderr ?? ''}`;
   }
 }

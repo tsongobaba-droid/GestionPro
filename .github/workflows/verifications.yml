@@ -41,8 +41,13 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - name: Installer l'outil Supabase
+        run: npm install --global supabase@3.6.0
       # Base vide et jetable : toutes les migrations y sont rejouées depuis la première.
       - name: Démarrer une base locale et appliquer les migrations
-        run: npx --yes supabase@3.6.0 start -x realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+        run: supabase start -x realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - name: Tests de la base (droits, calculs, synchronisation, vitesse)
         run: npm run test:db -- --local
+      - name: Gros volumes (10 000 achats, 50 000 mouvements de stock)
+        if: always()
+        run: npm run test:volumes

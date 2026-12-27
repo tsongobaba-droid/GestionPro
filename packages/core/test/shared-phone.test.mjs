@@ -22,7 +22,7 @@ it('deux personnes sur le même téléphone : chacune envoie seulement ses saisi
   await add('achat-bruno', 'bruno');
 
   const sent = [];
-  const transport = { push: async (ops) => { sent.push(...ops.map((o) => o.id)); return ops.map((o) => ({ id: o.id, status: 'synced', message: null })); } };
+  const transport = { push: async (ops) => { sent.push(...ops.map((o) => o.id)); return ops.map((o) => ({ id: o.id, status: 'applied', message: null })); } };
   await processQueue(new SqliteOutboxStore(db, 'bruno'), transport, { trigger: 'auto' });
   expect(sent).toEqual(['achat-bruno']);
   expect(await countUnsent(db, 'alice')).toBe(1);
