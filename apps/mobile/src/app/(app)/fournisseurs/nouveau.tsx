@@ -13,7 +13,7 @@ export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
 /** Création d'un fournisseur — fonctionne sans Internet ; le code F-xxxxx est attribué par le serveur. */
 export default function NewSupplierScreen() {
   const db = useSQLiteContext();
-  const { companyId, userId, deviceId } = useActiveCompany();
+  const { companyId, userId, deviceId, can } = useActiveCompany();
   const { notifyChange, isOnline } = useSync();
   const { activeZones } = useRefs(companyId);
   const [f, setF] = useState({ name: '', phone: '', address: '', zoneId: '', category: 'producteur' as SupplierCategory, notes: '' });
@@ -49,6 +49,7 @@ export default function NewSupplierScreen() {
         <Muted>Zone d’approvisionnement</Muted>
         <Choice value={f.zoneId} onChange={(v) => setF({ ...f, zoneId: v })}
                 options={[{ value: '', label: 'Aucune' }, ...activeZones.map((z) => ({ value: z.id, label: z.name }))]} />
+        {can('zones.manage') ? <Button label="➕ Nouvelle zone" variant="link" onPress={() => router.push('/organisation')} /> : null}
         <Field label="Observations" value={f.notes} onChangeText={(v) => setF({ ...f, notes: v })} multiline />
         <Button label="Enregistrer" onPress={save} loading={busy} />
       </Card>

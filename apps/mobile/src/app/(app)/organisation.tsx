@@ -14,7 +14,7 @@ interface Depot { id: string; name: string; location: string | null; zone_id: st
 /** Zones d'approvisionnement et dépôts (Prompt 3 §8-9 ; détail des zones au Prompt 4). Jamais supprimés : archivés. */
 export default function OrganisationScreen() {
   const { companyId, can, userId } = useActiveCompany();
-  const { isOnline } = useSync();
+  const { isOnline, notifyChange } = useSync();
   const load = useCallback(async () => {
     const [z, d] = await Promise.all([
       supabase.from('zones').select('id, name, territory, description, status').eq('company_id', companyId).order('name'),
@@ -39,6 +39,8 @@ export default function OrganisationScreen() {
       setMessage({ kind: 'success', text: success });
       after();
       reload();
+      // La copie du téléphone est mise à jour : la zone apparaît aussitôt dans l'achat et la fiche fournisseur.
+      notifyChange();
     } catch (x) {
       setMessage({ kind: 'error', text: errorText(x) });
     } finally {

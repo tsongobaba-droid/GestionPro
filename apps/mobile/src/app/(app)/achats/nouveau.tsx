@@ -27,7 +27,7 @@ export default function NewPurchaseScreen() {
   const tr = t();
   const params = useLocalSearchParams<{ supplier?: string }>();
   const db = useSQLiteContext();
-  const { companyId, userId, deviceId, active } = useActiveCompany();
+  const { companyId, userId, deviceId, active, can } = useActiveCompany();
   const { notifyChange, isOnline } = useSync();
   const { activeZones, activeDepots, accounts } = useRefs(companyId);
   const rules = useCached<PriceRule[]>(cacheKey(companyId, 'price_rules'))?.value ?? [];
@@ -204,6 +204,7 @@ export default function NewPurchaseScreen() {
                         options={[{ value: '', label: 'Sans zone' }, ...activeZones.map((z) => ({ value: z.id, label: z.name }))]} />
               </>
             ) : null}
+            {can('zones.manage') ? <Button label="➕ Nouvelle zone" variant="link" onPress={() => router.push('/organisation')} /> : null}
             {activeDepots.length > 0 ? (
               <>
                 <Muted>Dépôt de destination</Muted>

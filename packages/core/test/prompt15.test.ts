@@ -21,6 +21,9 @@ describe('Prompt 15 — menus selon le rôle', () => {
   });
   it('le magasinier voit ses stocks, pas les achats ni l’argent', () => {
     expect(keys(depot)).toEqual(['stock', 'transfers', 'transport', 'company', 'notifications', 'sync']);
+    // Demande d'un utilisateur : créer une zone doit se trouver par la recherche et par « Nouvelle opération ».
+    expect(searchMenu(owner, 'zone').map((m) => m.key)).toEqual(['zones']);
+    expect(quickActionsFor(owner).map((a) => a.key)).toContain('zone');
     expect(quickActionsFor(depot).map((a) => a.key)).toEqual(['transfer']);
     expect(keys(viewer)).toEqual(['company', 'notifications', 'sync']);
   });

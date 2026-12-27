@@ -34,6 +34,7 @@ const INTELLIGENCE = ['intelligence.simulate', 'intelligence.analyses', 'intelli
 export const MENU: readonly MenuItem[] = [
   { key: 'purchases', label: 'Achats', hint: 'Liste, reçus, paiements', icon: 'shopping-cart', href: '/achats', group: 'purchases', any: ['purchases.read', 'purchases.create'] },
   { key: 'suppliers', label: 'Fournisseurs', hint: 'Planteurs, coopératives', icon: 'users', href: '/fournisseurs', group: 'purchases', any: ['suppliers.read', 'suppliers.create'] },
+  { key: 'zones', label: 'Zones et dépôts', hint: 'Créer une zone, un dépôt', icon: 'map', href: '/organisation', group: 'purchases', any: ['zones.manage', 'depots.manage'] },
   { key: 'advances', label: 'Avances', hint: 'Argent avancé aux fournisseurs', icon: 'hand-coins', href: '/avances', group: 'purchases', any: ['advances.manage', 'purchases.read', 'purchases.create'] },
   { key: 'prices', label: 'Prix autorisés', hint: 'Maximum par kg, approbations', icon: 'tag', href: '/prix', group: 'purchases', any: ['prices.manage', 'prices.approve', 'purchases.create'] },
   { key: 'budgets', label: 'Budgets', hint: 'Argent confié aux acheteurs', icon: 'wallet', href: '/budgets', group: 'purchases', any: ['budgets.read', 'budgets.manage', 'purchases.create'] },
@@ -53,7 +54,7 @@ export const MENU: readonly MenuItem[] = [
   { key: 'users', label: 'Utilisateurs', hint: 'Inviter, rôles, accès', icon: 'user-plus', href: '/utilisateurs', group: 'team', any: ['users.read'] },
   { key: 'intelligence', label: 'Intelligence', hint: 'Calculer avant d’acheter', icon: 'brain', href: '/intelligence', group: 'analysis', any: INTELLIGENCE },
   { key: 'reports', label: 'Tableau de bord et rapports', hint: 'Chiffres clés, PDF, Excel', icon: 'chart-column', href: '/analyse', group: 'analysis', any: REPORTS },
-  { key: 'company', label: 'Gestion', hint: 'Entreprise, zones, rôles, abonnement', icon: 'settings', href: '/gestion', group: 'company', any: [] },
+  { key: 'company', label: 'Gestion', hint: 'Entreprise, rôles, abonnement', icon: 'settings', href: '/gestion', group: 'company', any: [] },
   { key: 'notifications', label: 'Notifications', hint: 'Alertes et rappels', icon: 'bell', href: '/notifications', group: 'company', any: [] },
   { key: 'sync', label: 'Synchronisation', hint: 'Envoyer et recevoir', icon: 'refresh-cw', href: '/synchronisation', group: 'company', any: [] },
 ];
@@ -109,6 +110,7 @@ export const QUICK_ACTIONS: readonly QuickAction[] = [
   { key: 'moisture', label: 'Mesure d’humidité', icon: 'droplets', href: '/sechage/humidite', any: ['drying.manage'] },
   { key: 'sale', label: 'Nouvelle vente', icon: 'handshake', href: '/ventes/nouvelle', any: ['sales.create'] },
   { key: 'supplier', label: 'Nouveau fournisseur', icon: 'user-plus', href: '/fournisseurs/nouveau', any: ['suppliers.create'] },
+  { key: 'zone', label: 'Nouvelle zone', icon: 'map', href: '/organisation', any: ['zones.manage'] },
   { key: 'simulation', label: 'Calculer la rentabilité', icon: 'calculator', href: '/intelligence/rentabilite', any: ['intelligence.simulate'] },
 ];
 export function quickActionsFor(can: Can): QuickAction[] {
