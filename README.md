@@ -2,6 +2,14 @@
 
 Application mobile SaaS de gestion et d'aide à la décision pour le commerce du cacao — propriété de **KING TECH SOLUTIONS**.
 
+## Documentation
+
+| Pour | Document |
+|---|---|
+| Utiliser l'application | [Manuel](docs/manuel-utilisation.md), [formation](docs/formation.md) |
+| Comprendre le code | [Architecture](docs/architecture.md), [base de données](docs/base-de-donnees.md), [intégrations](docs/integrations.md) |
+| Développer et livrer | [Développement](docs/developpement.md), [déploiement](docs/deploiement.md), [maintenance et assistance](docs/maintenance.md) |
+
 ## Structure
 
 | Dossier | Contenu |

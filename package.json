@@ -19,7 +19,9 @@
     "backup:test": "node scripts/restore-test.mjs",
     "format": "prettier --write apps/mobile/src/services apps/mobile/src/lib packages/core/src/net packages/core/src/money packages/core/test/prompt16.test.ts .github",
     "format:check": "prettier --check apps/mobile/src/services apps/mobile/src/lib packages/core/src/net packages/core/src/money packages/core/test/prompt16.test.ts .github",
-    "test:volumes": "node scripts/test-volumes.mjs"
+    "test:volumes": "node scripts/test-volumes.mjs",
+    "docs:manuel": "node scripts/manual.mjs",
+    "docs:base": "node scripts/db-docs.mjs"
   },
   "engines": {
     "node": ">=20"

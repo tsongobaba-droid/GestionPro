@@ -26,6 +26,7 @@ export const uploadAvatar = (userId: string, file: PickedFile) => upload('avatar
 export const uploadLogo = (companyId: string, file: PickedFile) => upload('company-logos', `${companyId}/logo-`, file);
 export const uploadPurchasePhoto = (companyId: string, purchaseId: string, file: PickedFile) =>
   upload('purchase-documents', `${companyId}/${purchaseId}/`, file);
+export const uploadSupportImage = (userId: string, file: PickedFile) => upload('support-files', `${userId}/`, file);
 
 /** Le logo est public (il figure sur les reçus) ; tous les autres fichiers passent par un lien signé temporaire. */
 export const logoUrl = (path: string | null): string | null => (path ? supabase.storage.from('company-logos').getPublicUrl(path).data.publicUrl : null);

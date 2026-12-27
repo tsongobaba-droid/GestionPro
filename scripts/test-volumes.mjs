@@ -22,5 +22,5 @@ try {
   rmSync(dir, { recursive: true });
 }
 const ok = /TESTS_OK \(\d+\) :: ([^"]*)/.exec(output);
-console.log((ok?.[1] ?? output.slice(-3000)).split(/\r?\n|\\n/)[0].split(' | ').join('\n'));
+console.log(ok ? ok[1].split(/\r?\n|\\n/)[0].split(' | ').join('\n') : output.slice(-4000).split(' | ').join('\n'));
 if (!ok) process.exit(1);

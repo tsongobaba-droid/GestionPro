@@ -78,7 +78,7 @@ export function searchMenu(can: Can, query: string): MenuItem[] {
 export interface Tab { key: string; label: string; icon: string; href: string; /** Débuts d'adresse qui allument cet onglet. */ match: readonly string[] }
 const TAB_HOME: Tab = { key: 'home', label: 'Accueil', icon: 'house', href: '/', match: ['/'] };
 const TAB_OPERATIONS: Tab = { key: 'operations', label: 'Opérations', icon: 'layout-grid', href: '/operations', match: ['/operations'] };
-const TAB_PROFILE: Tab = { key: 'profile', label: 'Profil', icon: 'circle-user', href: '/profil', match: ['/profil', '/securite', '/abonnement', '/aide', '/kts', '/synchronisation', '/notifications', '/gestion', '/entreprise'] };
+const TAB_PROFILE: Tab = { key: 'profile', label: 'Profil', icon: 'circle-user', href: '/profil', match: ['/profil', '/securite', '/abonnement', '/aide', '/assistance', '/kts', '/synchronisation', '/notifications', '/gestion', '/entreprise'] };
 const OPTIONAL_TABS: readonly (Tab & { any: readonly string[] })[] = [
   { key: 'intelligence', label: 'Intelligence', icon: 'brain', href: '/intelligence', match: ['/intelligence'], any: INTELLIGENCE },
   { key: 'reports', label: 'Rapports', icon: 'chart-column', href: '/analyse', match: ['/analyse'], any: REPORTS },

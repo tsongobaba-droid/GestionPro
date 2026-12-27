@@ -8,6 +8,22 @@ cp apps/mobile/.env.example apps/mobile/.env   # adresse du projet et clé publi
 npm run mobile
 ```
 
+## Technologies
+
+TypeScript strict, Expo SDK 58 et React Native (Android), expo-router, SQLite sur le téléphone, Supabase (PostgreSQL, Auth, stockage, fonctions Deno), Vitest. Node 22.18 ou plus récent.
+
+## Variables et secrets
+
+| Nom | Où | Secret |
+|---|---|---|
+| `EXPO_PUBLIC_SUPABASE_URL` | `apps/mobile/.env` | non |
+| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `apps/mobile/.env` | non : clé publiable, les règles RLS protègent les données |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | fonctions serveur, fournis par Supabase | **oui** |
+| `DISPATCH_SECRET` | fonction `notify-dispatch` (`supabase secrets set`) | **oui** |
+| Clé de sauvegarde | hors du dépôt, sur le poste d'administration | **oui** |
+
+Aucune valeur secrète ne figure dans le dépôt : `secrets.test.mjs` le contrôle.
+
 ## Avant chaque envoi
 
 ```bash

@@ -2,7 +2,7 @@ import type { BillingPaymentStatus, BillingPeriod, SubscriptionStatus } from '@c
 import type { Cur, Order, Payment, Plan } from './api';
 
 /** Espace KING TECH SOLUTIONS : types des données commerciales (jamais de données opérationnelles des clients). */
-export interface PlatformMe { permissions: string[]; mfa?: boolean; alerts?: number }
+export interface PlatformMe { permissions: string[]; mfa?: boolean; alerts?: number; tickets?: number }
 export interface Settings {
   trial_days: number; trial_plan: string; grace_days: number; notice_days: number; seller_name: string; seller_address: string | null; seller_phone: string | null;
   seller_email: string | null; seller_tax_id: string | null; invoice_footer: string | null;
@@ -35,6 +35,7 @@ export interface AdminPayment {
 export interface CustomerHistory { orders: Order[]; payments: Payment[]; log: LogRow[] }
 export interface LogRow { id?: number; action: string; details: Record<string, unknown>; created_at: string; actor: string | null; company?: string | null; target_id?: string | null }
 export const ACTION_LABELS: Record<string, string> = {
+  'support.update': 'Demande d’assistance suivie', 'support.settings': 'Réglages de l’assistance modifiés',
   'admin.grant': 'Accès administrateur donné', 'incident.save': 'Incident mis à jour', 'sessions.close': 'Sessions fermées', 'support.request': 'Accès de support demandé',
   'support.diagnostics': 'Diagnostic de support consulté', 'data_request.in_review': 'Demande en examen', 'data_request.done': 'Demande terminée', 'data_request.refused': 'Demande refusée',
   'plan.save': 'Formule modifiée', 'price.save': 'Prix modifié', 'method.save': 'Moyen de paiement modifié', 'settings.save': 'Réglages modifiés', 'promotion.save': 'Promotion modifiée',

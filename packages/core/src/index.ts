@@ -26,3 +26,8 @@ export * from './navigation/navigation';
 export * from './net/timeout';
 export * from './money/totals';
 export * from './app/version';
+export * from './help/manual';
+export * from './help/answers';
+export * from './help/training';
+export * from './help/search';
+export * from './help/support';

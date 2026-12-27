@@ -23,7 +23,17 @@ export default function AppLayout() {
           <Stack.Screen name="index" options={{ title: 'CACAO PROFIT', headerTitle: () => <Wordmark size={34} onDark /> }} />
           <Stack.Screen name="operations" options={{ title: 'Opérations' }} />
           <Stack.Screen name="profil" options={{ title: 'Profil' }} />
-          <Stack.Screen name="aide" options={{ title: 'Aide' }} />
+          <Stack.Screen name="aide/index" options={{ title: 'Aide' }} />
+          <Stack.Screen name="aide/[id]" options={{ title: 'Mode d’emploi' }} />
+          <Stack.Screen name="aide/formation" options={{ title: 'Formation' }} />
+          <Stack.Screen name="aide/nouveautes" options={{ title: 'Nouveautés' }} />
+          <Stack.Screen name="assistance/index" options={{ title: 'Mes demandes' }} />
+          <Stack.Screen name="assistance/nouvelle" options={{ title: 'Demander de l’aide' }} />
+          <Stack.Screen name="assistance/[id]" options={{ title: 'Demande' }} />
+          <Stack.Screen name="kts/assistance/index" options={{ title: 'Assistance' }} />
+          <Stack.Screen name="kts/assistance/[id]" options={{ title: 'Demande' }} />
+          <Stack.Screen name="kts/assistance/suivi" options={{ title: 'Suivi de l’assistance' }} />
+          <Stack.Screen name="kts/assistance/reglages" options={{ title: 'Réglages de l’assistance' }} />
           <Stack.Screen name="gestion" options={{ title: 'Gestion' }} />
           <Stack.Screen name="securite/index" options={{ title: 'Sécurité' }} />
           <Stack.Screen name="securite/entreprise" options={{ title: 'Sécurité de l’entreprise' }} />

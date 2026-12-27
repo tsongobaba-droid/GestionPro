@@ -23,13 +23,20 @@ async function readTables() {
     groups.at(-1).push(t);
     size += Number(t.size);
   }
+  // Quatre groupes à la fois : plus rapide, et moins de temps écoulé entre la première et la dernière table.
   const out = [];
-  for (const g of groups) {
-    const parts = g.map((t) => `select ${quote(t.name)} as name, count(*)::int as rows, coalesce(json_agg(t)::text, '[]') as json, ${fingerprint(tableName(t.name), t.columns)} as md5 from ${tableName(t.name)} t`);
-    const got = await sql(parts.join('\nunion all\n'));
-    for (const r of got) out.push({ ...r, columns: g.find((t) => t.name === r.name).columns });
-    process.stdout.write(`\rLecture : ${out.length} / ${list.length} tables`);
-  }
+  const queue = [...groups];
+  const worker = async () => {
+    for (let g = queue.shift(); g; g = queue.shift()) {
+      const parts = g.map((t) => `select ${quote(t.name)} as name, count(*)::int as rows, coalesce(json_agg(t)::text, '[]') as json, ${fingerprint(tableName(t.name), t.columns)} as md5 from ${tableName(t.name)} t`);
+      const got = await sql(parts.join('\nunion all\n'));
+      for (const r of got) out.push({ ...r, columns: g.find((t) => t.name === r.name).columns });
+      process.stdout.write(`\rLecture : ${out.length} / ${list.length} tables`);
+    }
+  };
+  await Promise.all(Array.from({ length: 4 }, worker));
+  if (out.length !== list.length) throw new Error(`${out.length} tables lues sur ${list.length}`);
+  out.sort((x, y) => list.findIndex((t) => t.name === x.name) - list.findIndex((t) => t.name === y.name));
   console.log();
   return out;
 }

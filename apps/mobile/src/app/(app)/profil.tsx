@@ -71,7 +71,7 @@ export default function ProfileScreen() {
 
       <Card>
         <Subtitle>Aide et informations</Subtitle>
-        <ListItem icon="life-buoy" title="Aide et assistance" subtitle="Questions fréquentes, nous joindre" onPress={go('/aide')} />
+        <ListItem icon="life-buoy" title="Aide et assistance" subtitle="Mode d’emploi, formation, nous joindre" onPress={go('/aide')} />
         <ListItem icon="file-text" title="Conditions d’utilisation" onPress={go('/legal/terms')} />
         <ListItem icon="file-text" title="Politique de confidentialité" onPress={go('/legal/privacy')} />
       </Card>

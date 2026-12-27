@@ -47,6 +47,7 @@ export function refHref(refType: string | null, refId: string | null): string | 
     case 'account': return '/finance/comptes';
     case 'obligation': case 'loan': return '/finance/dettes';
     case 'depot': return '/stock';
+    case 'support': return `/assistance/${refId}`;
     default: return null;
   }
 }

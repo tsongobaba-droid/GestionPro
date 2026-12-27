@@ -22,9 +22,16 @@ export function useUnread() {
 /** À droite du titre : état de connexion et notifications, sur tous les écrans. */
 export function HeaderActions() {
   const { unread } = useUnread();
+  const path = usePathname();
+  const showHelp = path !== '/' && !/^\/(aide|assistance|kts)(\/|$)/.test(path);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
       <ConnectionBadge compact />
+      {showHelp ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={tx('Aide de cet écran')} onPress={() => router.push(`/aide?ecran=${encodeURIComponent(path)}`)} style={styles.bell}>
+          <Icon name="circle-help" color={colors.white} />
+        </Pressable>
+      ) : null}
       <Pressable accessibilityRole="button" accessibilityLabel={`${tx('Notifications')}${unread ? `, ${unread}` : ''}`} onPress={() => router.push('/notifications')} style={styles.bell}>
         <Icon name="bell" color={colors.white} />
         {unread ? <View style={styles.bellBadge}><Text style={{ color: colors.white, fontSize: 11, fontWeight: '800' }}>{unread > 99 ? '99+' : unread}</Text></View> : null}

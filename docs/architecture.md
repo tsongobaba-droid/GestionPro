@@ -36,6 +36,7 @@ Services du cahier des charges et leur emplacement :
 | Employee | `services/staff.ts`, `staff/` |
 | Intelligence, analyses | `intelligence/`, `analytics/`, `services/analysis.ts` |
 | Notification, Subscription | `notifications/`, `billing/` |
+| Assistance, aide | `services/support.ts`, `support/`, `core/help` |
 | Fichiers | `services/files.ts` |
 
 ## Échanges avec le serveur
@@ -56,7 +57,18 @@ Services du cahier des charges et leur emplacement :
 
 Le serveur traite chaque opération dans une transaction et recalcule les montants. Les stocks et les caisses sont verrouillés pendant l'écriture. Une modification importante n'est jamais écrasée en silence. Sur un téléphone partagé, la file de chaque personne reste séparée.
 
+Les étapes d'un envoi : l'écran écrit dans SQLite et dans la file (`outbox`) en une transaction ; `sync_push` reçoit les opérations dans l'ordre de leurs dépendances ; le serveur vérifie droits et règles, écrit, puis renvoie le résultat de chacune ; le téléphone recharge ensuite les copies utiles.
+
+## Fonctions serveur (Deno)
+
+| Fonction | Rôle |
+|---|---|
+| `manage-users` | créer un compte, réinitialiser un mot de passe, inviter ; vérifie les droits de la personne qui demande |
+| `notify-dispatch` | envoyer les notifications en attente ; appelée avec un secret |
+
 ## Base de données
+
+Liste complète des tables, accès et fonctions : [base-de-donnees.md](base-de-donnees.md).
 
 - Toute table a une clé primaire, une règle d'accès et des liaisons indexées ; montants et poids en `numeric`, jamais en nombre approximatif. `supabase/tests/015_architecture.sql` échoue si une nouvelle table l'oublie.
 - **Règles d'accès rapides** : les entreprises, dépôts et acheteurs autorisés sont calculés **une fois par requête** (`app.my_companies`, `app.my_depots`, `app.my_supervised`), puis comparés aux lignes. Écrire `company_id in (select app.my_companies('sales.read'))`, et non `app.has_permission(company_id, 'sales.read')`, qui serait recalculé à chaque ligne. Mesure avec 4 000 achats : 4,7 s avant, 5 ms après, pour la liste d'un acheteur.

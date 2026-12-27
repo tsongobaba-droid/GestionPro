@@ -53,14 +53,26 @@ const TABLES: Record<string, Row[]> = {
   price_rules: [{ id: id(80), currency: 'USD', indicativePrice: '1.25', maxPrice: '1.40', zoneId: null, userId: null, roleId: null, validFrom: '2026-01-01', validTo: null, createdAt: ago(900), cancelledAt: null }],
   exchange_rates: [{ id: id(95), company_id: COMPANY, from_currency: 'USD', to_currency: 'CDF', rate: '28500', rate_date: '2026-12-27', cancelled_at: null, created_at: ago(2) },
     { id: id(96), company_id: COMPANY, from_currency: 'USD', to_currency: 'CDF', rate: '2850', rate_date: '2026-12-26', cancelled_at: null, created_at: ago(26) }],
-  app_releases: [{ version: '0.2.0', released_on: '2026-12-27', notes: 'Annulation d’un taux mal saisi. Écran Stock plus rapide.', important: true, download_url: 'https://exemple.test/cacao.apk', published: true }],
+  app_releases: [{ version: '0.2.0', released_on: '2026-12-27', notes: 'Annulation d’un taux mal saisi. Écran Stock plus rapide.', important: true, download_url: 'http://localhost:8090/', published: true }],
   company_settings: [{ max_price_policy: 'approval' }], companies: [{ id: COMPANY, name: 'Cacao du Kivu', type: 'entreprise', default_currency: 'USD', status: 'active', created_at: ago(4000), country: 'CD', city: 'Beni' }],
 };
+// Demandes d'assistance fictives.
+const TICKET = { id: id(200), number: 'AS-2027-00012', category: 'sync', subject: 'Mon achat reste sur le téléphone', status: 'resolved', created_at: ago(30), updated_at: ago(2), resolved_at: ago(2), score: null, score_comment: null,
+  mine: profile !== 'kts', target_hours: null, messages: [
+    { id: id(210), side: 'user', body: 'L’achat de ce matin est marqué « pas encore envoyé » depuis deux heures.', attachment: 'apercu/capture.jpg', created_at: ago(30), author: 'Kahindo Paluku' },
+    ...(profile === 'kts' ? [{ id: id(211), side: 'internal', body: 'Vérifier la zone affectée.', attachment: null, created_at: ago(29), author: 'Agent support' }] : []),
+    { id: id(212), side: 'support', body: 'Ouvrez Synchronisation puis touchez « Synchroniser maintenant ». Dites-nous si l’achat part.', attachment: null, created_at: ago(28), author: 'KING TECH SOLUTIONS' }],
+  priority: 'high', assigned_to: id(220), assigned_name: 'Agent support', company: 'Cacao du Kivu', company_id: COMPANY, author: 'Kahindo Paluku', tech: { app_version: '0.1.0', device: 'Tecno Spark' }, first_reply_at: ago(28), reopened_count: 0,
+  events: [{ kind: 'created', old: null, new: 'sync', at: ago(30), actor: 'Kahindo Paluku' }, { kind: 'status', old: 'new', new: 'waiting', at: ago(28), actor: 'Agent support' }] };
+const TICKETS = [{ ...TICKET, last_side: 'support', late: false }, { ...TICKET, id: id(201), number: 'AS-2027-00013', category: 'training', subject: 'Former deux acheteurs à Oïcha', status: 'new', priority: 'normal', assigned_name: null, last_side: 'user', late: true }];
 const RPC: Record<string, unknown> = {
+  support_my_tickets: TICKETS, support_ticket_get: TICKET, admin_support_list: TICKETS, support_ticket_create: { id: id(200), number: 'AS-2027-00014' },
+  admin_support_config: { settings: { first_reply_hours: { low: null, normal: 24, high: 8, urgent: 2 }, resolution_hours: { low: null, normal: null, high: null, urgent: null }, default_priority: { sync: 'high' }, show_targets: false, auto_close_days: null }, agents: [{ id: id(220), name: 'Agent support' }] },
+  admin_support_dashboard: { received: 14, waiting: 3, new: 2, resolved: 11, first_reply_hours: 3.4, replied: 12, resolution_hours: 19.5, reopen_pct: 9.1, score: 4.3, scores: 8, categories: [{ category: 'sync', n: 6 }, { category: 'purchase', n: 5 }, { category: 'training', n: 3 }], weeks: [{ week: '2026-12-14', n: 5 }, { week: '2026-12-21', n: 9 }] },
   my_companies: [{ company_id: COMPANY, company_name: 'Cacao du Kivu', company_type: 'entreprise', default_currency: 'USD', company_status: 'active', logo_path: null, role_id: id(90), role_code: roleCode, role_name: roleName,
-    is_owner: roleCode === 'proprietaire', permissions: [...(PERMS[profile] ?? [])], writable: profile !== 'expired', plan_code: 'business', subscription_status: profile === 'expired' ? 'expired' : 'active' }],
+    is_owner: roleCode === 'proprietaire', permissions: [...(PERMS[profile === 'kts' ? 'owner' : profile] ?? [])], writable: profile !== 'expired', plan_code: 'business', subscription_status: profile === 'expired' ? 'expired' : 'active' }],
   device_register: { revoked: false, policy: { offline_max_days: 30, app_lock_required: false, app_lock_minutes: 5 }, mfa_missing: false },
-  platform_me: { permissions: [], alerts: 0 }, legal_status: {}, sync_push: [],
+  platform_me: { permissions: profile === 'kts' ? ['billing.read', 'billing.settings', 'support.manage', 'security.read'] : [], alerts: 0, mfa: true, tickets: 2 }, legal_status: {}, sync_push: [],
   buyer_budget_summary: [{ buyer_id: '00000000-0000-4000-8000-0000000000a2', buyer_name: 'Kahindo Paluku', currency: 'USD', allocated: '2000.00', used: '1640.00', remaining: '360.00', alert: 'low' }],
   buyer_performance: { buyers: [], note: 'Score calculé sur six critères.' },
   drying_history: { lots: 0, initial_kg: '0', final_kg: '0', loss_pct: null, theoretical_loss_pct: null, groups: [], recent: [] },
