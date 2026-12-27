@@ -4,7 +4,7 @@ import { useActiveCompany } from '../../../auth/session-context';
 import { Chips, Note } from '../../../analytics/components';
 import type { AnalyticsSettings } from '../../../analytics/types';
 import { errorText, rpc } from '../../../lib/api';
-import { supabase } from '../../../lib/supabase';
+import { loadAnalyticsSettings } from '../../../services/analysis';
 import { useRemote } from '../../../lib/use-remote';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Field, Muted, OnlineOnly, Screen, Subtitle } from '../../../ui/components';
@@ -28,9 +28,7 @@ export default function AnalyticsSettingsScreen() {
   const { companyId, can } = useActiveCompany();
   const { isOnline } = useSync();
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from('analytics_settings').select('*').eq('company_id', companyId).maybeSingle();
-    if (error) throw error;
-    const row = (data ?? {}) as Partial<Record<keyof AnalyticsSettings, string | number | null>>;
+    const row = await loadAnalyticsSettings(companyId);
     return Object.fromEntries(FIELDS.map((f) => [f.key, row[f.key] === null || row[f.key] === undefined ? DEFAULTS[f.key] : String(row[f.key])])) as Draft;
   }, [companyId]);
   const s = useRemote(load, null as Draft | null);

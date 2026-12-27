@@ -9,8 +9,9 @@ import type { PlatformMe } from '../../billing/admin';
 import { useAction, useRpc } from '../../billing/components';
 import { t } from '../../i18n';
 import { LOCALES } from '../../i18n/translate';
-import { friendlyError, rpc } from '../../lib/api';
-import { supabase } from '../../lib/supabase';
+import { rpc } from '../../lib/api';
+import { loadProfile, type Profile, renameAccount } from '../../services/account';
+import { removeAvatar, uploadAvatar } from '../../services/files';
 import { useRemote } from '../../lib/use-remote';
 import { useSync } from '../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Muted, Screen, Subtitle, Tag } from '../../ui/components';
@@ -19,8 +20,6 @@ import { colors, font, spacing } from '../../ui/theme';
 
 export { ErrorScreen as ErrorBoundary } from '../../ui/error-screen';
 
-interface Profile { full_name: string | null; phone: string | null; locale: string; avatar_path: string | null; url: string | null }
-
 /** Profil et paramètres (Prompt 15 §13) : tout ce qui concerne la personne, au même endroit. */
 export default function ProfileScreen() {
   const { session, userId, active, memberships, companyId, setActiveCompany, signOut } = useActiveCompany();
@@ -28,13 +27,7 @@ export default function ProfileScreen() {
   const me = useRpc<PlatformMe>('platform_me').data;
   const [editing, setEditing] = useState(false);
   const [blocked, setBlocked] = useState(false);
-  const load = useCallback(async (): Promise<Profile> => {
-    const { data, error } = await supabase.from('profiles').select('full_name, phone, locale, avatar_path').eq('id', userId).single();
-    if (error) throw new Error(friendlyError(error.message));
-    const p = data as Omit<Profile, 'url'>;
-    const url = p.avatar_path ? (await supabase.storage.from('avatars').createSignedUrl(p.avatar_path, 3600)).data?.signedUrl ?? null : null;
-    return { ...p, url };
-  }, [userId]);
+  const load = useCallback(() => loadProfile(userId), [userId]);
   const remote = useRemote(load, null as Profile | null);
   const p = remote.data;
   const name = p?.full_name ?? (session?.user.user_metadata?.full_name as string | undefined) ?? '';
@@ -115,17 +108,13 @@ function Edit({ p, userId, done }: { p: Profile; userId: string; done: () => voi
     const res = await ImagePicker.launchImageLibraryAsync({ quality: 0.4, allowsEditing: true, aspect: [1, 1] });
     const a = res.assets?.[0];
     if (res.canceled || !a) return 'Aucune photo choisie.';
-    const type = a.mimeType ?? 'image/jpeg';
-    const path = `${userId}/${Date.now()}.${type.includes('png') ? 'png' : type.includes('webp') ? 'webp' : 'jpg'}`;
-    const up = await supabase.storage.from('avatars').upload(path, await (await fetch(a.uri)).arrayBuffer(), { contentType: type });
-    if (up.error) throw new Error(/size|large/i.test(up.error.message) ? 'Photo trop lourde : choisissez-en une plus petite.' : friendlyError(up.error.message));
-    setAvatar(path);
+    setAvatar(await uploadAvatar(userId, a));
     return 'Photo ajoutée. Touchez « Enregistrer ».';
   });
   const save = () => act.run(async () => {
     await rpc('profile_save', { p_full_name: name, p_phone: phone, p_locale: p.locale || 'fr', p_avatar: avatar });
-    await supabase.auth.updateUser({ data: { full_name: name.trim() } });
-    if (p.avatar_path && p.avatar_path !== avatar) await supabase.storage.from('avatars').remove([p.avatar_path]);
+    await renameAccount(name.trim());
+    if (p.avatar_path && p.avatar_path !== avatar) await removeAvatar(p.avatar_path);
   }, 'Profil enregistré.').then((ok) => { if (ok) done(); });
   return (
     <>

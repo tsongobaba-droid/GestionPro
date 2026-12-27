@@ -1,4 +1,4 @@
-import { CUSTOMER_KINDS } from '@cacao/core';
+import { CUSTOMER_KINDS, dec, minusDecimals, sumDecimals } from '@cacao/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useActiveCompany } from '../../../../auth/session-context';
@@ -18,20 +18,20 @@ export default function CustomersScreen() {
   const [kind, setKind] = useState<string>('all');
   const [message, setMessage] = useState<string | null>(null);
 
-  const stats = new Map<string, { count: number; revenue: Map<string, number>; balance: Map<string, number> }>();
+  const stats = new Map<string, { count: number; revenue: Map<string, string>; balance: Map<string, string> }>();
   for (const s of d.sales) {
     if (s.status !== 'validated') continue;
     const st = stats.get(s.customer_id) ?? { count: 0, revenue: new Map(), balance: new Map() };
     st.count += 1;
-    st.revenue.set(s.currency, (st.revenue.get(s.currency) ?? 0) + Number(s.net_amount) - Number(s.credited_amount));
-    st.balance.set(s.currency, (st.balance.get(s.currency) ?? 0) + Number(s.balance));
+    st.revenue.set(s.currency, sumDecimals([st.revenue.get(s.currency), minusDecimals(s.net_amount, s.credited_amount)]));
+    st.balance.set(s.currency, sumDecimals([st.balance.get(s.currency), s.balance]));
     stats.set(s.customer_id, st);
   }
   const needle = q.trim().toLowerCase();
   const list = d.customers.filter((c) => (kind === 'all' || c.kind === kind)
     && (!needle || [c.name, c.code, c.phone, c.city].some((v) => v?.toLowerCase().includes(needle))));
-  const best = [...stats.entries()].sort((a, b) => (b[1].revenue.get('USD') ?? 0) - (a[1].revenue.get('USD') ?? 0)).slice(0, 5);
-  const fmt = (m: Map<string, number> | undefined) => (m && m.size ? [...m.entries()].map(([c, v]) => formatAmount(v.toFixed(2), c)).join(' + ') : '—');
+  const best = [...stats.entries()].sort((a, b) => dec(b[1].revenue.get('USD') ?? '0').cmp(dec(a[1].revenue.get('USD') ?? '0'))).slice(0, 5);
+  const fmt = (m: Map<string, string> | undefined) => (m && m.size ? [...m.entries()].map(([c, v]) => formatAmount(v, c)).join(' + ') : '—');
 
   async function exportCsv() {
     setMessage(null);

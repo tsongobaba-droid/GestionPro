@@ -1,4 +1,4 @@
-import { SECURITY_REFUSAL_LABELS, securityRefusal } from '@cacao/core';
+import { isNetworkFailure, SECURITY_REFUSAL_LABELS, securityRefusal, TIMEOUT_MESSAGE } from '@cacao/core';
 import { supabase } from './supabase';
 
 /** Traduit les erreurs techniques en messages compréhensibles (les messages métier du serveur sont déjà en français). */
@@ -6,8 +6,8 @@ export function friendlyError(message: string): string {
   const refusal = securityRefusal(message);
   if (refusal) return SECURITY_REFUSAL_LABELS[refusal];
   const m = message.toLowerCase();
-  if (m.includes('failed to fetch') || m.includes('network request failed') || m.includes('networkerror'))
-    return 'Connexion Internet indisponible : réessayez une fois connecté.';
+  if (message.includes(TIMEOUT_MESSAGE)) return 'Connexion trop lente : le serveur n’a pas répondu à temps. Actualisez pour vérifier avant de recommencer.';
+  if (isNetworkFailure(message)) return 'Connexion Internet indisponible : réessayez une fois connecté.';
   if (m.includes('permission denied') || m.includes('row-level security')) return 'Action non autorisée pour votre rôle.';
   if (m.includes('duplicate key')) return 'Cet élément existe déjà.';
   if (m.includes('violates check constraint')) return 'Valeur refusée : vérifiez les montants, les dates et les champs obligatoires.';

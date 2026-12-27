@@ -1,4 +1,4 @@
-import { checkExit, EXIT_KINDS, MOVEMENT_KINDS, type ExitKind } from '@cacao/core';
+import { checkExit, EXIT_KINDS, MOVEMENT_KINDS, type ExitKind, sumDecimals } from '@cacao/core';
 import { useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
@@ -33,7 +33,7 @@ export default function ExitScreen() {
   const depotId = depot || active[0]?.depot_id || '';
   const lv = s.level(depotId);
   const available = localAvailable(lv, f.state, s.pending);
-  const reservedFree = reservation ? (Number(available) + Number(reservation.quantity_kg)).toFixed(3) : available;
+  const reservedFree = reservation ? sumDecimals([available, reservation.quantity_kg], 3) : available;
 
   async function save() {
     if (!deviceId) return;

@@ -3,8 +3,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useActiveCompany } from '../../../auth/session-context';
 import { t } from '../../../i18n';
-import { errorText, friendlyError, manageUsers, rpc } from '../../../lib/api';
-import { supabase } from '../../../lib/supabase';
+import { errorText, manageUsers, rpc } from '../../../lib/api';
+import { loadAssignments } from '../../../services/company';
 import { useRemote } from '../../../lib/use-remote';
 import { useSync } from '../../../sync/sync-context';
 import { memberName, useMembers, useRoles } from '../../../team/types';
@@ -15,7 +15,6 @@ import { formatDate, formatDateTime } from '../../../ui/format';
 
 export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
 
-interface Assignment { id: string; is_primary: boolean; assigned_at: string; status: string; ended_at: string | null; target: string; extra: string | null }
 
 /** Fiche d'un utilisateur : informations, rôle, statut, accès, permissions, zones, dépôts. */
 export default function UserDetailScreen() {
@@ -27,29 +26,7 @@ export default function UserDetailScreen() {
   const roles = useRoles(companyId);
   const m = members.data.find((x) => x.user_id === id);
 
-  const loadOrg = useCallback(async () => {
-    const [uz, ud, zones, depots] = await Promise.all([
-      supabase.from('user_zones').select('id, is_primary, assigned_at, status, ended_at, supervisor_id, zones(name)')
-        .eq('company_id', companyId).eq('user_id', id).order('assigned_at', { ascending: false }),
-      supabase.from('user_depots').select('id, is_primary, assigned_at, status, ended_at, permissions, depots(name)')
-        .eq('company_id', companyId).eq('user_id', id).order('assigned_at', { ascending: false }),
-      supabase.from('zones').select('id, name').eq('company_id', companyId).eq('status', 'active').order('name'),
-      supabase.from('depots').select('id, name').eq('company_id', companyId).eq('status', 'active').order('name'),
-    ]);
-    for (const r of [uz, ud, zones, depots]) if (r.error) throw new Error(friendlyError(r.error.message));
-    type Z = { id: string; is_primary: boolean; assigned_at: string; status: string; ended_at: string | null; supervisor_id: string | null; zones: { name: string } | null };
-    type DD = { id: string; is_primary: boolean; assigned_at: string; status: string; ended_at: string | null; permissions: string[] | null; depots: { name: string } | null };
-    return {
-      zones: ((uz.data ?? []) as unknown as Z[]).map((z): Assignment & { supervisor: string | null } => ({
-        id: z.id, is_primary: z.is_primary, assigned_at: z.assigned_at, status: z.status, ended_at: z.ended_at,
-        target: z.zones?.name ?? '?', extra: null, supervisor: z.supervisor_id })),
-      depots: ((ud.data ?? []) as unknown as DD[]).map((d): Assignment => ({
-        id: d.id, is_primary: d.is_primary, assigned_at: d.assigned_at, status: d.status, ended_at: d.ended_at,
-        target: d.depots?.name ?? '?', extra: d.permissions ? `Limité à : ${d.permissions.join(', ')}` : 'Permissions de stock du rôle' })),
-      allZones: (zones.data ?? []) as { id: string; name: string }[],
-      allDepots: (depots.data ?? []) as { id: string; name: string }[],
-    };
-  }, [companyId, id]);
+  const loadOrg = useCallback(() => loadAssignments(companyId, id), [companyId, id]);
   const org = useRemote(loadOrg, { zones: [], depots: [], allZones: [], allDepots: [] });
 
   const [info, setInfo] = useState<{ fullName: string; phone: string; jobTitle: string } | null>(null);

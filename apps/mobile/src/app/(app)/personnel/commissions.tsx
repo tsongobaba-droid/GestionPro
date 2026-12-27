@@ -2,7 +2,7 @@ import { COMMISSION_KINDS, COCOA_QUALITIES } from '@cacao/core';
 import { useCallback, useState } from 'react';
 import { useActiveCompany } from '../../../auth/session-context';
 import { errorText, rpc } from '../../../lib/api';
-import { supabase } from '../../../lib/supabase';
+import { type Commission, loadCommissions, type Rule } from '../../../services/staff';
 import { useRemote } from '../../../lib/use-remote';
 import { CURRENCIES, monthStart, staffLabel, todayIso, useEmployees } from '../../../staff/components';
 import { useSync } from '../../../sync/sync-context';
@@ -11,8 +11,6 @@ import { formatAmount, formatDate, formatKg, parseAmount } from '../../../ui/for
 
 export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
 
-interface Rule { id: string; name: string; kind: string; rate: string; currency: string; period: string; min_kg: string | null; quality: string | null; threshold_pct: string | null; cap: string | null; buyer_id: string | null; status: string }
-interface Commission { id: string; rule_id: string; buyer_id: string; period_start: string; period_end: string; base_kg: string; amount: string; currency: string; status: 'calculated' | 'validated' | 'rejected'; payslip_id: string | null; decision_note: string | null }
 const STATUS = { calculated: ['Prévisionnelle', 'warning'], validated: ['Validée', 'success'], rejected: ['Rejetée', 'danger'] } as const;
 
 /** Règles de commissions et primes, calcul prévisionnel de la période, validation (calculé ≠ validé ≠ payé). */
@@ -26,16 +24,7 @@ export default function CommissionsScreen() {
   const [msg, setMsg] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [r, setR] = useState({ name: '', kind: 'per_kg', rate: '', currency: 'USD', min_kg: '', quality: 'bonne', threshold_pct: '100', cap: '', buyer: '' });
-  const load = useCallback(async () => {
-    const [rules, comms] = await Promise.all([
-      supabase.from('commission_rules').select('id, name, kind, rate:rate::text, currency, period, min_kg:min_kg::text, quality, threshold_pct:threshold_pct::text, cap:cap::text, buyer_id, status')
-        .eq('company_id', companyId).eq('status', 'active').order('created_at'),
-      supabase.from('commissions').select('id, rule_id, buyer_id, period_start, period_end, base_kg:base_kg::text, amount:amount::text, currency, status, payslip_id, decision_note')
-        .eq('company_id', companyId).lte('period_start', to).gte('period_end', from).order('period_start', { ascending: false }).limit(500),
-    ]);
-    if (rules.error) throw new Error(rules.error.message);
-    return { rules: (rules.data ?? []) as Rule[], comms: (comms.data ?? []) as Commission[] };
-  }, [companyId, from, to]);
+  const load = useCallback(() => loadCommissions(companyId, from, to), [companyId, from, to]);
   const data = useRemote(load, { rules: [] as Rule[], comms: [] as Commission[] });
   const ruleName = (id: string) => data.data.rules.find((x) => x.id === id)?.name ?? 'Règle archivée';
 

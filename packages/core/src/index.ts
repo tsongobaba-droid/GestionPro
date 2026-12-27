@@ -23,3 +23,5 @@ export * from './notifications/notifications';
 export * from './billing/billing';
 export * from './security/security';
 export * from './navigation/navigation';
+export * from './net/timeout';
+export * from './money/totals';

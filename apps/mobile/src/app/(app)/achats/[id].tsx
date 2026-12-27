@@ -9,8 +9,8 @@ import { useActiveCompany } from '../../../auth/session-context';
 import { cacheKey } from '../../../db/cache';
 import { useCached } from '../../../db/use-cached';
 import { t } from '../../../i18n';
-import { errorText, friendlyError, rpc } from '../../../lib/api';
-import { supabase } from '../../../lib/supabase';
+import { errorText, rpc } from '../../../lib/api';
+import { purchasePhotoUrls, uploadPurchasePhoto } from '../../../services/files';
 import { useRemote } from '../../../lib/use-remote';
 import { printReceipt, shareReceipt, type ReceiptData } from '../../../purchases/receipt';
 import { label, PURCHASE_STATUS, syncTag, useLocal, useRefs } from '../../../purchases/refs';
@@ -47,8 +47,7 @@ export default function PurchaseScreen() {
   const attachments: string[] = p ? (JSON.parse(p.attachments || '[]') as string[]) : [];
   const loadUrls = useCallback(async () => {
     if (!isOnline || attachments.length === 0) return [] as string[];
-    const { data } = await supabase.storage.from('purchase-documents').createSignedUrls(attachments, 3600);
-    return (data ?? []).map((x) => x.signedUrl).filter((u): u is string => !!u);
+    return purchasePhotoUrls(attachments);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOnline, p?.attachments]);
   const urls = useRemote(loadUrls, []);
@@ -95,11 +94,7 @@ export default function PurchaseScreen() {
     const asset = res.assets?.[0];
     if (res.canceled || !asset) return;
     await run(async () => {
-      const type = asset.mimeType ?? 'image/jpeg';
-      const path = `${companyId}/${p!.id}/${Date.now()}.${type.includes('png') ? 'png' : 'jpg'}`;
-      const body = await (await fetch(asset.uri)).arrayBuffer();
-      const up = await supabase.storage.from('purchase-documents').upload(path, body, { contentType: type });
-      if (up.error) throw new Error(friendlyError(up.error.message));
+      const path = await uploadPurchasePhoto(companyId, p!.id, asset);
       await rpc('add_purchase_attachment', { p_purchase: p!.id, p_path: path });
     }, 'Justificatif ajouté.');
   }

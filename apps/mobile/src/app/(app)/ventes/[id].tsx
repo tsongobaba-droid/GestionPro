@@ -1,4 +1,4 @@
-import { checkDeliveryQuantity, checkReturnQuantity, checkSalePayment, dec, newId, PAYMENT_METHODS, RETURN_REASONS, type PaymentMethod, type ReturnReason } from '@cacao/core';
+import { checkDeliveryQuantity, checkReturnQuantity, checkSalePayment, dec, newId, PAYMENT_METHODS, RETURN_REASONS, type PaymentMethod, type ReturnReason, sumDecimals } from '@cacao/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
@@ -57,7 +57,7 @@ export default function SaleScreen() {
   const pendingPaid = ops.filter((op) => op.type === 'sale.payment').reduce((a, op) => a.plus(dec(String(op.payload.amount ?? '0'))), dec(0));
   const balanceNow = dec(sale.balance).minus(pendingPaid);
   const remaining = saleRemaining(sale);
-  const returnedKg = sale.returns.filter((r) => r.status === 'active').reduce((a, r) => a + Number(r.quantity_kg), 0);
+  const returnedKg = sumDecimals(sale.returns.filter((r) => r.status === 'active').map((r) => r.quantity_kg), 3);
   const accounts = refs.accounts.filter((a) => a.status === 'active' && a.currency === sale.currency);
   const validated = sale.status === 'validated';
 
@@ -118,7 +118,7 @@ export default function SaleScreen() {
     const kg = parseAmount(ret.kg, 3);
     if (!kg) return setMessage({ kind: 'error', text: 'Quantité retournée invalide.' });
     try {
-      checkReturnQuantity(sale.quantity_kg, returnedKg.toFixed(3), kg);
+      checkReturnQuantity(sale.quantity_kg, returnedKg, kg);
     } catch (e) {
       return setMessage({ kind: 'error', text: e instanceof Error ? e.message : String(e) });
     }

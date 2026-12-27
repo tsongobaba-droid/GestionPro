@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSession } from '../auth/session-context';
 import { errorText } from '../lib/api';
-import { supabase } from '../lib/supabase';
+import { verifyLoginCode } from '../services/account';
 import { Banner, Button, Card, Field, Muted, Screen, Title } from '../ui/components';
 
 /** Code à 6 chiffres demandé après le mot de passe, si la double vérification est activée. */
@@ -14,11 +14,7 @@ export default function MfaScreen() {
     setBusy(true);
     setError(null);
     try {
-      const f = await supabase.auth.mfa.listFactors();
-      const factor = f.data?.totp[0];
-      if (f.error || !factor) throw new Error('Connexion Internet indisponible : réessayez une fois connecté.');
-      const { error: err } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
-      if (err) throw new Error('Code incorrect ou expiré. Attendez le code suivant puis réessayez.');
+      await verifyLoginCode(code);
       // La session vérifiée fait disparaître cet écran automatiquement.
     } catch (e) {
       setError(errorText(e));

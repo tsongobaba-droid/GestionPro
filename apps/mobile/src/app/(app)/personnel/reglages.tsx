@@ -1,17 +1,13 @@
 import { useCallback, useState } from 'react';
 import { useActiveCompany } from '../../../auth/session-context';
 import { errorText, rpc } from '../../../lib/api';
-import { supabase } from '../../../lib/supabase';
+import { loadStaffSettings, type StaffSettings as Settings } from '../../../services/staff';
 import { useRemote } from '../../../lib/use-remote';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Field, Muted, OnlineOnly, Screen, Title, Toggle } from '../../../ui/components';
 
 export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
 
-interface Settings {
-  buyer_multi_zone: boolean; inactivity_days: number; unjustified_days: number; unusual_expense_factor: string; unusual_activity_factor: string;
-  undelivered_days: number; quantity_gap_pct: string; report_every_days: number | null;
-}
 type Form = { multi: boolean } & Record<Exclude<keyof Settings, 'buyer_multi_zone'>, string>;
 const DEFAULTS: Settings = { buyer_multi_zone: true, inactivity_days: 7, unjustified_days: 14, unusual_expense_factor: '3', unusual_activity_factor: '3', undelivered_days: 3, quantity_gap_pct: '2', report_every_days: null };
 
@@ -23,13 +19,7 @@ const toForm = (d: Settings): Form => ({ multi: d.buyer_multi_zone, inactivity_d
 export default function StaffSettingsScreen() {
   const { companyId } = useActiveCompany();
   const { isOnline } = useSync();
-  const load = useCallback(async () => {
-    const { data, error } = await supabase.from('staff_settings')
-      .select('buyer_multi_zone, inactivity_days, unjustified_days, unusual_expense_factor:unusual_expense_factor::text, unusual_activity_factor:unusual_activity_factor::text, undelivered_days, quantity_gap_pct:quantity_gap_pct::text, report_every_days')
-      .eq('company_id', companyId).maybeSingle();
-    if (error) throw new Error(error.message);
-    return (data as Settings | null) ?? DEFAULTS;
-  }, [companyId]);
+  const load = useCallback(async () => (await loadStaffSettings(companyId)) ?? DEFAULTS, [companyId]);
   const remote = useRemote(load, DEFAULTS);
   const [draft, setDraft] = useState<Form | null>(null);
   const s = draft ?? toForm(remote.data);

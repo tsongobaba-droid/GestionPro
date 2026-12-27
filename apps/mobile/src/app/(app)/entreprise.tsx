@@ -4,8 +4,9 @@ import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { useActiveCompany } from '../../auth/session-context';
 import { t } from '../../i18n';
-import { errorText, friendlyError, rpc } from '../../lib/api';
-import { supabase } from '../../lib/supabase';
+import { errorText, rpc } from '../../lib/api';
+import { changeLogo, type Company, loadCompany } from '../../services/company';
+import { logoUrl } from '../../services/files';
 import { useRemote } from '../../lib/use-remote';
 import { useSync } from '../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Loading, Muted, OnlineOnly, Screen, Tag, Title } from '../../ui/components';
@@ -13,31 +14,13 @@ import { formatDate } from '../../ui/format';
 
 export { ErrorScreen as ErrorBoundary } from '../../ui/error-screen';
 
-interface Company {
-  id: string; name: string; phone: string | null; email: string | null; address: string | null; city: string | null;
-  country: string; manager_name: string | null; default_currency: 'USD' | 'CDF'; status: 'pending' | 'active' | 'suspended' | 'closed';
-  logo_path: string | null; created_at: string; type: 'individuel' | 'professionnel' | 'entreprise';
-}
-interface Subscription { plan_code: string; status: string; current_period_end: string | null; plans: { name: string } | null }
-
-function logoUrl(path: string | null): string | null {
-  return path ? supabase.storage.from('company-logos').getPublicUrl(path).data.publicUrl : null;
-}
-
 /** Informations de l'entreprise (Prompt 3 §2) : consultation, modification selon permission, logo. */
 export default function CompanyScreen() {
   const tr = t();
   const { companyId, can, refreshMemberships } = useActiveCompany();
   const { isOnline } = useSync();
   const canEdit = can('company.update');
-  const load = useCallback(async () => {
-    const [c, s] = await Promise.all([
-      supabase.from('companies').select('*').eq('id', companyId).single(),
-      supabase.from('company_subscriptions').select('plan_code, status, current_period_end, plans(name)').eq('company_id', companyId).maybeSingle(),
-    ]);
-    if (c.error) throw new Error(friendlyError(c.error.message));
-    return { company: c.data as Company, subscription: (s.data ?? null) as Subscription | null };
-  }, [companyId]);
+  const load = useCallback(() => loadCompany(companyId), [companyId]);
   const { data, loading, error, reload } = useRemote(load, null);
   const [form, setForm] = useState<Company | null>(null);
   const [message, setMessage] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
@@ -75,14 +58,7 @@ export default function CompanyScreen() {
     if (res.canceled || !asset) return;
     setBusy(true);
     try {
-      const type = asset.mimeType ?? 'image/jpeg';
-      const ext = type.includes('png') ? 'png' : type.includes('webp') ? 'webp' : 'jpg';
-      const path = `${companyId}/logo-${Date.now()}.${ext}`;
-      const body = await (await fetch(asset.uri)).arrayBuffer();
-      const up = await supabase.storage.from('company-logos').upload(path, body, { contentType: type, upsert: true });
-      if (up.error) throw new Error(friendlyError(up.error.message));
-      const upd = await supabase.from('companies').update({ logo_path: path }).eq('id', companyId);
-      if (upd.error) throw new Error(friendlyError(upd.error.message));
+      await changeLogo(companyId, asset);
       setMessage({ kind: 'success', text: 'Logo mis à jour.' });
       reload();
       await refreshMemberships();

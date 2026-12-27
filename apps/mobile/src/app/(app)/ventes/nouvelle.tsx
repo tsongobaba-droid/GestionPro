@@ -1,6 +1,5 @@
 import {
-  COCOA_QUALITIES, creditCheck, dec, indicativeSalePrice, newId, PAYMENT_METHODS, saleAmounts, salePriceNeedsApproval,
-  selectSalePrice, toFixedString, type CocoaQuality, type CurrencyCode, type PaymentMethod,
+  COCOA_QUALITIES, creditCheck, dec, indicativeSalePrice, newId, PAYMENT_METHODS, saleAmounts, salePriceNeedsApproval, selectSalePrice, toFixedString, type CocoaQuality, type CurrencyCode, type PaymentMethod, sumDecimals,
 } from '@cacao/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -71,11 +70,11 @@ export default function NewSaleScreen() {
   }
   const lots = d.lots.filter((l) => l.depot_id === depotId && l.status !== 'cancelled');
   const lot = lots.find((l) => l.id === f.lot);
-  const outstanding = d.sales.filter((s) => s.customer_id === f.customer && s.status === 'validated' && s.currency === f.currency)
-    .reduce((a, s) => a + Number(s.balance), 0);
+  const outstanding = sumDecimals(d.sales.filter((s) => s.customer_id === f.customer && s.status === 'validated' && s.currency === f.currency)
+    .map((s) => s.balance));
   const paidNow = f.pay ? parseAmount(f.payAmount || '0', 2) ?? '0' : '0';
   const credit = amounts && customer?.credit_limit
-    ? creditCheck(customer.currency === f.currency ? customer.credit_limit : null, outstanding.toFixed(2), dec(amounts.net).minus(dec(paidNow)).toFixed(2))
+    ? creditCheck(customer.currency === f.currency ? customer.credit_limit : null, outstanding, dec(amounts.net).minus(dec(paidNow)).toFixed(2))
     : null;
   const warnings: string[] = [];
   if (qty && dec(qty).gt(available)) warnings.push(`Stock insuffisant : ${formatKg(availableKg)} disponibles. La vente restera en brouillon.`);

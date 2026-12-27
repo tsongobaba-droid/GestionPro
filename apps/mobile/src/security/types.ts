@@ -30,3 +30,10 @@ export const EVENT_LABELS: Record<string, string> = {
   'profile.changed': 'Profil modifié',
 };
 export const SUPPORT_STATUS: Record<SupportRow['status'], string> = { pending: 'En attente', approved: 'Accordé', refused: 'Refusé', ended: 'Terminé' };
+
+/** État technique de la plateforme (`admin_app_health`) : jamais le contenu d'une entreprise. */
+export interface AppHealth {
+  errors: { screen: string; message: string; app_version: string | null; platform: string | null; occurrences: number; first_at: string; last_at: string }[];
+  errors_24h: number; notifications_failed_7d: number; payments_waiting: number; database_mb: number;
+  slow_queries: { query: string; ms: number; calls: number }[];
+}

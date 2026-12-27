@@ -1,41 +1,29 @@
 import { useCallback, useState } from 'react';
 import { useActiveCompany } from '../../auth/session-context';
-import { errorText, friendlyError } from '../../lib/api';
-import { supabase } from '../../lib/supabase';
+import { errorText } from '../../lib/api';
+import { loadOrganisation, saveDepot as storeDepot, saveZone as storeZone, toggleArchived } from '../../services/company';
 import { useRemote } from '../../lib/use-remote';
 import { useSync } from '../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Loading, Muted, OnlineOnly, Screen, Tag, Title } from '../../ui/components';
 
 export { ErrorScreen as ErrorBoundary } from '../../ui/error-screen';
 
-interface Zone { id: string; name: string; territory: string | null; description: string | null; status: 'active' | 'suspended' | 'archived' }
-interface Depot { id: string; name: string; location: string | null; zone_id: string | null; status: 'active' | 'suspended' | 'archived' }
-
 /** Zones d'approvisionnement et dépôts (Prompt 3 §8-9 ; détail des zones au Prompt 4). Jamais supprimés : archivés. */
 export default function OrganisationScreen() {
   const { companyId, can, userId } = useActiveCompany();
   const { isOnline, notifyChange } = useSync();
-  const load = useCallback(async () => {
-    const [z, d] = await Promise.all([
-      supabase.from('zones').select('id, name, territory, description, status').eq('company_id', companyId).order('name'),
-      supabase.from('depots').select('id, name, location, zone_id, status').eq('company_id', companyId).order('name'),
-    ]);
-    if (z.error) throw new Error(friendlyError(z.error.message));
-    if (d.error) throw new Error(friendlyError(d.error.message));
-    return { zones: (z.data ?? []) as Zone[], depots: (d.data ?? []) as Depot[] };
-  }, [companyId]);
+  const load = useCallback(() => loadOrganisation(companyId), [companyId]);
   const { data, loading, error, reload } = useRemote(load, { zones: [], depots: [] });
   const [zone, setZone] = useState({ id: '', name: '', territory: '', description: '' });
   const [depot, setDepot] = useState({ id: '', name: '', location: '', zoneId: '' });
   const [message, setMessage] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function run(action: () => PromiseLike<{ error: { message: string } | null }>, success: string, after: () => void) {
+  async function run(action: () => Promise<void>, success: string, after: () => void) {
     setBusy(true);
     setMessage(null);
     try {
-      const { error: e } = await action();
-      if (e) throw new Error(friendlyError(e.message));
+      await action();
       setMessage({ kind: 'success', text: success });
       after();
       reload();
@@ -49,17 +37,11 @@ export default function OrganisationScreen() {
   }
 
   const saveZone = () => run(
-    () => zone.id
-      ? supabase.from('zones').update({ name: zone.name.trim(), territory: zone.territory || null, description: zone.description || null }).eq('id', zone.id)
-      : supabase.from('zones').insert({ company_id: companyId, name: zone.name.trim(), territory: zone.territory || null,
-          description: zone.description || null, created_by: userId }),
+    () => storeZone(companyId, userId, zone),
     zone.id ? 'Zone modifiée.' : 'Zone créée.', () => setZone({ id: '', name: '', territory: '', description: '' }));
 
   const saveDepot = () => run(
-    () => depot.id
-      ? supabase.from('depots').update({ name: depot.name.trim(), location: depot.location || null, zone_id: depot.zoneId || null }).eq('id', depot.id)
-      : supabase.from('depots').insert({ company_id: companyId, name: depot.name.trim(), location: depot.location || null,
-          zone_id: depot.zoneId || null, created_by: userId }),
+    () => storeDepot(companyId, userId, depot),
     depot.id ? 'Dépôt modifié.' : 'Dépôt créé.', () => setDepot({ id: '', name: '', location: '', zoneId: '' }));
 
   if (loading && data.zones.length === 0 && data.depots.length === 0) return <Loading />;
@@ -90,7 +72,7 @@ export default function OrganisationScreen() {
             {zone.id ? (
               <>
                 <Button label={data.zones.find((z) => z.id === zone.id)?.status === 'active' ? 'Archiver' : 'Réactiver'} variant="secondary"
-                        onPress={() => void run(() => supabase.from('zones').update({ status: data.zones.find((z) => z.id === zone.id)?.status === 'active' ? 'archived' : 'active' }).eq('id', zone.id),
+                        onPress={() => void run(() => toggleArchived('zones', data.zones.find((z) => z.id === zone.id)),
                           'Statut de la zone modifié.', () => setZone({ id: '', name: '', territory: '', description: '' }))} />
                 <Button label="Annuler" variant="link" onPress={() => setZone({ id: '', name: '', territory: '', description: '' })} />
               </>
@@ -120,7 +102,7 @@ export default function OrganisationScreen() {
             {depot.id ? (
               <>
                 <Button label={data.depots.find((d) => d.id === depot.id)?.status === 'active' ? 'Archiver' : 'Réactiver'} variant="secondary"
-                        onPress={() => void run(() => supabase.from('depots').update({ status: data.depots.find((d) => d.id === depot.id)?.status === 'active' ? 'archived' : 'active' }).eq('id', depot.id),
+                        onPress={() => void run(() => toggleArchived('depots', data.depots.find((d) => d.id === depot.id)),
                           'Statut du dépôt modifié.', () => setDepot({ id: '', name: '', location: '', zoneId: '' }))} />
                 <Button label="Annuler" variant="link" onPress={() => setDepot({ id: '', name: '', location: '', zoneId: '' })} />
               </>

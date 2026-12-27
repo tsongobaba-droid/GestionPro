@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 3
+    ignore:
+      # Les versions liées à Expo se changent avec « npx expo install », jamais séparément.
+      - dependency-name: 'expo*'
+      - dependency-name: 'react*'
+      - dependency-name: '@react-native*'
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }

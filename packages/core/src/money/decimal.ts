@@ -14,9 +14,7 @@ export type DecimalInput = string | number | Dec;
 export function dec(value: DecimalInput): Dec {
   if (typeof value === 'number' && !Number.isInteger(value)) {
     // Les flottants sont refusés : ils introduisent des erreurs d'arrondi invisibles.
-    throw new TypeError(
-      `Nombre à virgule refusé (${value}). Transmettre la valeur sous forme de chaîne, ex. "${value}".`,
-    );
+    throw new TypeError(`Nombre à virgule refusé (${value}). Transmettre la valeur sous forme de chaîne, ex. "${value}".`);
   }
   const d = new D(value);
   if (!d.isFinite()) throw new RangeError(`Valeur décimale invalide : ${String(value)}`);

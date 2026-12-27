@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { type CompanyType, useSession } from '../auth/session-context';
 import { t } from '../i18n';
 import { errorText, rpc } from '../lib/api';
-import { supabase } from '../lib/supabase';
+import { signOutHere } from '../services/account';
 import { useRemote } from '../lib/use-remote';
 import { useSync } from '../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Muted, Screen, Title } from '../ui/components';
@@ -117,7 +117,7 @@ export default function CreateCompanyScreen() {
         <Field label="Adresse" value={form.address} onChangeText={set('address')} />
         <Button label={tr.company.create} onPress={submit} loading={busy} disabled={!isOnline} />
       </Card>
-      <Button label={tr.auth.signOut} variant="link" onPress={() => void supabase.auth.signOut({ scope: 'local' })} />
+      <Button label={tr.auth.signOut} variant="link" onPress={() => void signOutHere()} />
     </Screen>
   );
 }

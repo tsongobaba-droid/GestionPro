@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useActiveCompany } from '../../../auth/session-context';
 import { errorText, rpc } from '../../../lib/api';
-import { supabase } from '../../../lib/supabase';
+import { type BuyerExpense as Row, listBuyerExpenses } from '../../../services/staff';
 import { useRemote } from '../../../lib/use-remote';
 import { useRefs } from '../../../purchases/refs';
 import { useEmployees } from '../../../staff/components';
@@ -11,11 +11,6 @@ import { formatAmount, formatDate } from '../../../ui/format';
 
 export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
 
-interface Row {
-  id: string; number: string; entry_date: string; amount: string; currency: string; buyer_id: string; zone_id: string | null; notes: string | null;
-  attachment: string | null; status: 'pending' | 'validated' | 'rejected' | 'cancelled'; over_budget: boolean; cancel_reason: string | null;
-  category: { label: string } | null;
-}
 const TONE = { pending: 'warning', validated: 'success', rejected: 'danger', cancelled: 'neutral' } as const;
 const LABEL = { pending: 'En attente', validated: 'Validée', rejected: 'Rejetée', cancelled: 'Annulée' } as const;
 
@@ -28,13 +23,7 @@ export default function BuyerExpensesScreen() {
   const [status, setStatus] = useState<'pending' | 'validated' | 'rejected'>('pending');
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
-  const load = useCallback(async () => {
-    const { data, error } = await supabase.from('finance_entries')
-      .select('id, number, entry_date, amount:amount::text, currency, buyer_id, zone_id, notes, attachment, status, over_budget, cancel_reason, category:finance_categories(label)')
-      .eq('company_id', companyId).not('buyer_id', 'is', null).eq('status', status).order('entry_date', { ascending: false }).limit(300);
-    if (error) throw new Error(error.message);
-    return (data ?? []) as unknown as Row[];
-  }, [companyId, status]);
+  const load = useCallback(() => listBuyerExpenses(companyId, status), [companyId, status]);
   const rows = useRemote(load, [] as Row[]);
 
   async function decide(r: Row, approve: boolean) {

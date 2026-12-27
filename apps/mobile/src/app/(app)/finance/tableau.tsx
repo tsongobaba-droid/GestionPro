@@ -1,4 +1,4 @@
-import { FINANCE_EXPLANATIONS } from '@cacao/core';
+import { FINANCE_EXPLANATIONS, sumDecimals } from '@cacao/core';
 import { useState } from 'react';
 import { useActiveCompany } from '../../../auth/session-context';
 import { ACCOUNT_KIND_LABEL, useFinanceData } from '../../../finance/components';
@@ -64,7 +64,7 @@ export default function FinanceDashboardScreen() {
   }
 
   if (!isOnline) return <Screen><OnlineOnly /></Screen>;
-  const flowTotal = (natures: string[], cur: string) => (dash?.flows ?? []).filter((f) => natures.includes(f.nature) && f.currency === cur).reduce((n, f) => n + Number(f.amount), 0);
+  const flowTotal = (natures: string[], cur: string) => sumDecimals((dash?.flows ?? []).filter((f) => natures.includes(f.nature) && f.currency === cur).map((f) => f.amount));
   const currencies = [...new Set((dash?.balances ?? []).map((b) => b.currency).concat((dash?.flows ?? []).map((f) => f.currency)))];
   // Évolution : on affiche quelques points (début, milieu, fin) par devise.
   const evo = (cur: string) => { const pts = (dash?.evolution ?? []).filter((e) => e.currency === cur); return pts.length ? [pts[0]!, pts[Math.floor(pts.length / 2)]!, pts[pts.length - 1]!] : []; };
@@ -109,16 +109,16 @@ export default function FinanceDashboardScreen() {
             <Card key={cur}>
               <Subtitle>Entrées et sorties ({cur}) du {formatDate(dash.from)} au {formatDate(dash.to)}</Subtitle>
               <StatRow>
-                <Stat label="Entrées" value={formatAmount(flowTotal(IN, cur).toFixed(2), cur)} tone="success" />
-                <Stat label="Sorties" value={formatAmount(flowTotal(OUT, cur).toFixed(2), cur)} tone="warning" />
+                <Stat label="Entrées" value={formatAmount(flowTotal(IN, cur), cur)} tone="success" />
+                <Stat label="Sorties" value={formatAmount(flowTotal(OUT, cur), cur)} tone="warning" />
               </StatRow>
               <StatRow>
-                <Stat label="Encaissements clients" value={formatAmount(flowTotal(['sale_payment'], cur).toFixed(2), cur)} />
-                <Stat label="Paiements fournisseurs" value={formatAmount(flowTotal(['supplier_payment'], cur).toFixed(2), cur)} />
+                <Stat label="Encaissements clients" value={formatAmount(flowTotal(['sale_payment'], cur), cur)} />
+                <Stat label="Paiements fournisseurs" value={formatAmount(flowTotal(['supplier_payment'], cur), cur)} />
               </StatRow>
               <StatRow>
-                <Stat label="Avances versées" value={formatAmount(flowTotal(['advance'], cur).toFixed(2), cur)} />
-                <Stat label="Dépenses payées" value={formatAmount(flowTotal(['expense'], cur).toFixed(2), cur)} />
+                <Stat label="Avances versées" value={formatAmount(flowTotal(['advance'], cur), cur)} />
+                <Stat label="Dépenses payées" value={formatAmount(flowTotal(['expense'], cur), cur)} />
               </StatRow>
               {evo(cur).map((p) => <Muted key={p.date}>Solde total au {formatDate(p.date)} : {formatAmount(p.balance, cur)}</Muted>)}
             </Card>

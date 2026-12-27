@@ -1,4 +1,4 @@
-import { agingBucket, daysOverdue, receivableStatus } from '@cacao/core';
+import { agingBucket, daysOverdue, receivableStatus, sumDecimals } from '@cacao/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useActiveCompany } from '../../../auth/session-context';
@@ -26,10 +26,10 @@ export default function ReceivablesScreen() {
       sale: d.sales.find((s) => s.id === r.sale_id) };
   }).sort((a, b) => b.days - a.days);
   const buckets = ['0', '1-30', '31-60', '61-90', '90+'] as const;
-  const byCur = new Map<string, Record<string, number>>();
+  const byCur = new Map<string, Record<string, string>>();
   for (const r of rows) {
-    const m = byCur.get(r.currency) ?? Object.fromEntries(buckets.map((b) => [b, 0]));
-    m[r.bucket] = (m[r.bucket] ?? 0) + Number(r.balance);
+    const m = byCur.get(r.currency) ?? Object.fromEntries(buckets.map((b) => [b, '0']));
+    m[r.bucket] = sumDecimals([m[r.bucket], r.balance]);
     byCur.set(r.currency, m);
   }
   const canAct = can('sales.payments') || can('sales.validate') || can('finance.payments');
@@ -53,7 +53,7 @@ export default function ReceivablesScreen() {
         <Subtitle>Ancienneté des créances</Subtitle>
         {[...byCur.entries()].map(([cur, m]) => (
           <StatRow key={cur}>
-            {buckets.map((b) => <Stat key={b} label={b === '0' ? 'Non échues' : `${b} j de retard`} value={formatAmount((m[b] ?? 0).toFixed(2), cur)} tone={b === '0' ? 'neutral' : b === '90+' ? 'danger' : 'warning'} />)}
+            {buckets.map((b) => <Stat key={b} label={b === '0' ? 'Non échues' : `${b} j de retard`} value={formatAmount(m[b] ?? '0', cur)} tone={b === '0' ? 'neutral' : b === '90+' ? 'danger' : 'warning'} />)}
           </StatRow>
         ))}
         {rows.length === 0 ? <Muted>Aucune créance : tous les clients ont payé.</Muted> : null}

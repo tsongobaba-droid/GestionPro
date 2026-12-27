@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Chips } from '../../../analytics/components';
 import { RemoteState, useAction, useRpc } from '../../../billing/components';
 import { rpc } from '../../../lib/api';
-import { EVENT_LABELS, SUPPORT_STATUS, type DataRequestRow, type SecurityOverview, type SupportRow } from '../../../security/types';
+import { EVENT_LABELS, SUPPORT_STATUS, type AppHealth, type DataRequestRow, type SecurityOverview, type SupportRow } from '../../../security/types';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Field, ListItem, Muted, Screen, Stat, StatRow, Subtitle, Tag } from '../../../ui/components';
 import { formatDateTime } from '../../../ui/format';
@@ -74,14 +74,7 @@ export default function KtsSecurity() {
         </Card>
       ) : null}
       {tab === 'sessions' ? <Sessions d={d} act={act} /> : null}
-      {tab === 'tech' ? (
-        <Card>
-          <Subtitle>Tâches automatiques (7 jours)</Subtitle>
-          {d.technical_alerts.length === 0 ? <Muted>✅ Aucune tâche en échec.</Muted> : d.technical_alerts.map((a) => <ListItem key={a.job} title={a.job} subtitle={`${a.failures} échec(s) · ${formatDateTime(a.last)}`} />)}
-          <Subtitle>Erreurs de synchronisation (30 jours)</Subtitle>
-          {d.sync_errors.length === 0 ? <Muted>✅ Aucune erreur.</Muted> : d.sync_errors.map((x, i) => <ListItem key={i} title={`${x.company} · ${x.type}`} subtitle={`${x.count} ${x.status === 'conflict' ? 'conflit(s)' : 'refus'} · ${formatDateTime(x.last)}`} />)}
-        </Card>
-      ) : null}
+      {tab === 'tech' ? <Technical d={d} /> : null}
       {tab === 'support' ? <Support list={d.support} /> : null}
     </Screen>
   );
@@ -153,5 +146,37 @@ function Support({ list }: { list: SupportRow[] }) {
         </Card>
       ))}
     </Card>
+  );
+}
+
+/** Santé technique : pannes de l'application (sans donnée personnelle), tâches automatiques et synchronisation. */
+function Technical({ d }: { d: SecurityOverview }) {
+  const health = useRpc<AppHealth>('admin_app_health');
+  const h = health.data;
+  return (
+    <>
+      {h ? (
+        <Card>
+          <Subtitle>Santé de l’application</Subtitle>
+          <StatRow>
+            <Stat label="Pannes (24 h)" value={String(h.errors_24h)} tone={h.errors_24h ? 'warning' : 'success'} />
+            <Stat label="Taille de la base" value={`${h.database_mb} Mo`} />
+          </StatRow>
+          <StatRow>
+            <Stat label="Notifications non remises (7 j)" value={String(h.notifications_failed_7d)} tone={h.notifications_failed_7d ? 'warning' : 'success'} />
+            <Stat label="Paiements à vérifier (+ 2 j)" value={String(h.payments_waiting)} tone={h.payments_waiting ? 'warning' : 'success'} />
+          </StatRow>
+          {h.errors.length === 0 ? <Muted>✅ Aucune panne signalée.</Muted> : h.errors.map((e, i) => <ListItem key={i} title={`${e.screen} · ${e.occurrences} fois`}
+            subtitle={`${e.message}\n${[formatDateTime(e.last_at), e.app_version ? `version ${e.app_version}` : null, e.platform].filter(Boolean).join(' · ')}`} />)}
+          {h.slow_queries.map((q) => <ListItem key={q.query} title={`Requête lente : ${q.query}`} subtitle={`${q.ms} ms en moyenne · ${q.calls} appels`} />)}
+        </Card>
+      ) : health.error ? <Banner kind="error">{health.error}</Banner> : <Muted>Lecture de l’état technique…</Muted>}
+      <Card>
+        <Subtitle>Tâches automatiques (7 jours)</Subtitle>
+        {d.technical_alerts.length === 0 ? <Muted>✅ Aucune tâche en échec.</Muted> : d.technical_alerts.map((a) => <ListItem key={a.job} title={a.job} subtitle={`${a.failures} échec(s) · ${formatDateTime(a.last)}`} />)}
+        <Subtitle>Erreurs de synchronisation (30 jours)</Subtitle>
+        {d.sync_errors.length === 0 ? <Muted>✅ Aucune erreur.</Muted> : d.sync_errors.map((x, i) => <ListItem key={i} title={`${x.company} · ${x.type}`} subtitle={`${x.count} ${x.status === 'conflict' ? 'conflit(s)' : 'refus'} · ${formatDateTime(x.last)}`} />)}
+      </Card>
+    </>
   );
 }

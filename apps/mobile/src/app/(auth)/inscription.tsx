@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { authErrorMessage, validateEmail, validatePassword } from '../../auth/validation';
 import { t } from '../../i18n';
-import { supabase } from '../../lib/supabase';
+import { acceptLegal, signUp } from '../../services/account';
 import { LEGAL_VERSION } from '../../security/legal';
 import { Banner, Button, Card, Field, Muted, Screen, Title } from '../../ui/components';
 
@@ -26,17 +26,13 @@ export default function SignUpScreen() {
     if (e.fullName || e.email || e.password) return;
     setBusy(true);
     setError(null);
-    const { data, error: err } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
-      options: { data: { full_name: fullName.trim() } },
-    });
+    const { error: err, signedIn } = await signUp(email.trim(), password, fullName.trim());
     setBusy(false);
-    if (err) return setError(authErrorMessage(err.message));
+    if (err) return setError(authErrorMessage(err));
     // Si la confirmation d'e-mail est active, aucune session n'est ouverte tout de suite.
-    if (!data.session) return setDone(true);
+    if (!signedIn) return setDone(true);
     // Accord donné à l'inscription, enregistré avec la version des textes.
-    for (const doc of ['privacy', 'terms']) await supabase.rpc('legal_accept', { p_document: doc, p_version: LEGAL_VERSION });
+    await acceptLegal(LEGAL_VERSION);
   }
 
   return (

@@ -4,11 +4,11 @@ import { Text, View } from 'react-native';
 import { useActiveCompany } from '../../../auth/session-context';
 import { amount, Availability, Explain, kgs, pcts, Row, unitPrice } from '../../../intelligence/components';
 import {
-  DECISIONS, intelOp, KIND_LABELS, listPendingIntelOps, SIMULATION_COLUMNS, type Simulation, type SimulationDecision, type SimulationKind,
+  DECISIONS, intelOp, KIND_LABELS, listPendingIntelOps, type Simulation, type SimulationDecision, type SimulationKind,
 } from '../../../intelligence/store';
 import { rpc } from '../../../lib/api';
 import { useRemote } from '../../../lib/use-remote';
-import { supabase } from '../../../lib/supabase';
+import { listSimulations } from '../../../services/analysis';
 import { useLocal, useRefs } from '../../../purchases/refs';
 import { listPurchases } from '../../../purchases/store';
 import { useSync } from '../../../sync/sync-context';
@@ -34,10 +34,8 @@ export default function SimulationHistory() {
   const purchases = useLocal((d) => listPurchases(d, companyId), [], [companyId]);
   const load = useCallback(async () => {
     void version;
-    const s = await supabase.from('simulations').select(SIMULATION_COLUMNS).eq('company_id', companyId).order('created_at', { ascending: false }).limit(100);
-    if (s.error) throw s.error;
-    const a = await rpc<Accuracy>('simulation_accuracy', { p_company: companyId });
-    return { sims: (s.data ?? []) as unknown as Simulation[], acc: a };
+    const [sims, acc] = await Promise.all([listSimulations(companyId), rpc<Accuracy>('simulation_accuracy', { p_company: companyId })]);
+    return { sims, acc };
   }, [companyId, version]);
   const remote = useRemote(load, null as { sims: Simulation[]; acc: Accuracy } | null);
   const [open, setOpen] = useState<string | null>(null);

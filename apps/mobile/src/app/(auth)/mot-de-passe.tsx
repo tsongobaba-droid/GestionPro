@@ -2,7 +2,7 @@ import { isPhoneLogin, loginEmailFromIdentifier } from '@cacao/core';
 import { useState } from 'react';
 import { authErrorMessage, validateEmail } from '../../auth/validation';
 import { t } from '../../i18n';
-import { supabase } from '../../lib/supabase';
+import { sendPasswordReset } from '../../services/account';
 import { Banner, Button, Card, Field, Screen, Title } from '../../ui/components';
 
 export default function ResetPasswordScreen() {
@@ -21,10 +21,10 @@ export default function ResetPasswordScreen() {
     if (e) return;
     setBusy(true);
     setError(null);
-    const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim());
+    const err = await sendPasswordReset(email.trim());
     setBusy(false);
     // Message neutre : on ne révèle pas si un compte existe pour cette adresse.
-    if (err && !err.message.toLowerCase().includes('not found')) setError(authErrorMessage(err.message));
+    if (err && !err.toLowerCase().includes('not found')) setError(authErrorMessage(err));
     else setSent(true);
   }
 

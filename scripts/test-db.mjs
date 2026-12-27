@@ -3,7 +3,8 @@
  * Lance les tests SQL de supabase/tests sur le projet Supabase lié.
  * Chaque fichier se termine par une exception « TESTS_OK » qui annule
  * toutes les données créées : le test ne laisse aucune trace dans la base.
- * Usage : npm run test:db
+ * Usage : npm run test:db            (projet lié)
+ *         npm run test:db -- --local (base locale jetable, utilisée par GitHub)
  */
 import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
@@ -12,12 +13,13 @@ import { join } from 'node:path';
 const dir = join(import.meta.dirname, '..', 'supabase', 'tests');
 const files = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort();
 let failures = 0;
+const target = process.argv.includes('--local') ? [] : ['--remote', '--yes'];
 
 function runFile(file) {
   try {
     return execFileSync(
       'supabase',
-      ['db', 'query', '--remote', '--yes', '-f', join(dir, file), '--agent', 'no'],
+      ['db', 'query', ...target, '-f', join(dir, file), '--agent', 'no'],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], shell: process.platform === 'win32' },
     );
   } catch (e) {

@@ -16,9 +16,14 @@
     "test:e2e": "node scripts/test-e2e.mjs",
     "i18n:extract": "node scripts/i18n-extract.mjs",
     "backup": "node scripts/backup.mjs",
-    "backup:test": "node scripts/restore-test.mjs"
+    "backup:test": "node scripts/restore-test.mjs",
+    "format": "prettier --write apps/mobile/src/services apps/mobile/src/lib packages/core/src/net packages/core/src/money packages/core/test/prompt16.test.ts .github",
+    "format:check": "prettier --check apps/mobile/src/services apps/mobile/src/lib packages/core/src/net packages/core/src/money packages/core/test/prompt16.test.ts .github"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
   }
 }

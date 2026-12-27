@@ -1,11 +1,16 @@
-import { router, type ErrorBoundaryProps } from 'expo-router';
+import { router, useSegments, type ErrorBoundaryProps } from 'expo-router';
+import { useEffect } from 'react';
 import { Text, View } from 'react-native';
+import { reportError } from '../lib/report-error';
 import { Button, Card, Muted, Screen, Title } from './components';
 import { Icon } from './icon';
 import { colors, font } from './theme';
 
 /** Un écran en panne n'arrête jamais l'application : explication simple, nouvel essai, retour à l'accueil. Les saisies enregistrées sont gardées. */
 export function ErrorScreen({ error, retry }: ErrorBoundaryProps) {
+  // « achats/[id] » et non l'adresse complète : aucun identifiant n'est transmis.
+  const screen = useSegments().join('/');
+  useEffect(() => reportError(screen, error), [screen, error]);
   return (
     <Screen>
       <Card>

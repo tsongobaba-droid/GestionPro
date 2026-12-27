@@ -1,3 +1,4 @@
+import { timesDecimals } from '@cacao/core';
 import { File, Paths } from 'expo-file-system';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
@@ -73,7 +74,7 @@ export function orderHtml(company: CompanyInfo, o: Order, c: Customer | undefine
     <table><tr><th>Désignation</th><th class="v">Quantité</th><th class="v">Prix négocié</th><th class="v">Montant estimé</th></tr>
     <tr><td>${esc(salesLabel.state(o.state))} — qualité ${esc(salesLabel.quality(o.quality))}</td><td class="v">${esc(formatKg(o.quantity_kg))}</td>
     <td class="v">${o.negotiated_price ? esc(formatAmount(o.negotiated_price, o.currency)) + '/kg' : '—'}</td>
-    <td class="v">${o.negotiated_price ? esc(formatAmount((Number(o.quantity_kg) * Number(o.negotiated_price)).toFixed(2), o.currency)) : '—'}</td></tr></table>
+    <td class="v">${o.negotiated_price ? esc(formatAmount(timesDecimals(o.quantity_kg, o.negotiated_price), o.currency)) : '—'}</td></tr></table>
     ${o.payment_terms ? `<p><b>Conditions de paiement</b> : ${esc(o.payment_terms)}</p>` : ''}
     ${o.notes ? `<p>${esc(o.notes)}</p>` : ''}
     <p style="font-size:12px;color:#555">Une commande n’est pas une vente : la facture sera établie à la vente.</p>`);

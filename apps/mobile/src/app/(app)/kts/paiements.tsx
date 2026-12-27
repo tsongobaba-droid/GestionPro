@@ -5,8 +5,8 @@ import { Chips } from '../../../analytics/components';
 import type { AdminPayment } from '../../../billing/admin';
 import { PAY_TONE, periodLabel, type Cur } from '../../../billing/api';
 import { Empty, KeyValue, RemoteState, useAction, useRpc } from '../../../billing/components';
-import { friendlyError, rpc } from '../../../lib/api';
-import { supabase } from '../../../lib/supabase';
+import { rpc } from '../../../lib/api';
+import { paymentProofUrl } from '../../../services/files';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Field, Muted, Screen, Subtitle, Tag, Toggle } from '../../../ui/components';
 import { formatAmount, formatDate, formatDateTime } from '../../../ui/format';
@@ -48,9 +48,7 @@ function PaymentCard({ p, act }: { p: AdminPayment; act: ReturnType<typeof useAc
   const [proof, setProof] = useState<string | null>(null);
   const view = useAction();
   async function showProof() {
-    const { data, error } = await supabase.storage.from('payment-proofs').createSignedUrl(p.proof_path!, 600);
-    if (error) throw new Error(friendlyError(error.message));
-    setProof(data.signedUrl);
+    setProof(await paymentProofUrl(p.proof_path!));
   }
   return (
     <Card>

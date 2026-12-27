@@ -1,0 +1,8 @@
+# Mêmes fins de ligne pour tous, quel que soit l'ordinateur
+* text=auto
+*.sh text eol=lf
+*.sql text eol=lf
+*.yml text eol=lf
+*.png binary
+*.jpg binary
+*.ttf binary

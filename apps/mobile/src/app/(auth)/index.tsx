@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { addFailure, loginEmailFromIdentifier, loginWaitSeconds, NO_ATTEMPTS } from '@cacao/core';
 import { authErrorMessage } from '../../auth/validation';
 import { t } from '../../i18n';
-import { supabase } from '../../lib/supabase';
+import { reportFailedLogin, signIn } from '../../services/account';
 import { KEYS, kvGet, kvPut, readAttempts } from '../../security/local';
 import { Banner, Button, Card, Field, Muted, Screen, Title } from '../../ui/components';
 import { Wordmark } from '../../ui/logo';
@@ -47,13 +47,13 @@ export default function SignInScreen() {
     if (wait > 0) return setError(`Trop d’essais. Réessayez dans ${wait > 90 ? `${Math.ceil(wait / 60)} minutes` : `${wait} secondes`}.`);
     setBusy(true);
     setError(null);
-    const { error: err } = await supabase.auth.signInWithPassword({ email: login ?? '', password });
+    const err = await signIn(login ?? '', password);
     setBusy(false);
     if (err) {
-      setError(authErrorMessage(err.message));
-      if (err.message.toLowerCase().includes('invalid login credentials')) {
+      setError(authErrorMessage(err));
+      if (err.toLowerCase().includes('invalid login credentials')) {
         await kvPut(db, KEYS.attempts, addFailure(attempts, nowDate()));
-        void supabase.rpc('login_failed', { p_login: login });
+        void reportFailedLogin(login);
       }
       return;
     }

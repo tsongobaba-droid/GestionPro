@@ -1,4 +1,4 @@
-import { FINANCE_EXPLANATIONS, RESULT_KINDS } from '@cacao/core';
+import { FINANCE_EXPLANATIONS, RESULT_KINDS, convertForDisplay, sumDecimals } from '@cacao/core';
 import { useState } from 'react';
 import { useActiveCompany } from '../../../auth/session-context';
 import { errorText, rpc } from '../../../lib/api';
@@ -56,11 +56,11 @@ export default function ResultsScreen() {
   }
 
   if (!isOnline) return <Screen><OnlineOnly /></Screen>;
-  const rate = st?.rate ? Number(st.rate.usd_cdf) : null;
+  const rate = st?.rate ? String(st.rate.usd_cdf) : null;
   /** Conversion explicite au taux de fin de période (affichée, jamais enregistrée). */
   const conv = (v: string, cur: string) => {
     if (convert === 'none' || convert === cur || !rate) return null;
-    return convert === 'USD' ? (Number(v) / rate).toFixed(2) : (Number(v) * rate).toFixed(2);
+    return convertForDisplay(v, cur, convert, rate);
   };
   const net = (l: Line) => (kind === 'realized' ? l.realized_net : kind === 'forecast' ? l.forecast_net : l.net_result);
   const rows = (l: Line): [string, string, 'neutral' | 'success' | 'danger' | 'info' | 'warning'][] => [
@@ -70,7 +70,7 @@ export default function ResultsScreen() {
     ['Résultat d’exploitation', l.operating_result, Number(l.operating_result) >= 0 ? 'success' : 'danger'], ['Charges financières', l.financial, 'neutral'],
     [RESULT_KINDS.find((k) => k.value === kind)?.label ?? 'Résultat net', net(l), Number(net(l)) >= 0 ? 'success' : 'danger'],
   ];
-  const sum = (pick: (l: Line) => string) => st?.by_currency.reduce((n, l) => n + Number(conv(pick(l), l.currency) ?? (l.currency === convert ? pick(l) : 'NaN')), 0);
+  const sum = (pick: (l: Line) => string) => sumDecimals((st?.by_currency ?? []).map((l) => conv(pick(l), l.currency) ?? (l.currency === convert ? pick(l) : null)));
 
   return (
     <Screen>
@@ -113,8 +113,8 @@ export default function ResultsScreen() {
               <Choice value={convert} onChange={setConvert} options={[{ value: 'none', label: 'Ne pas convertir' }, { value: 'USD', label: 'Tout en USD' }, { value: 'CDF', label: 'Tout en FC' }]} />
               {convert !== 'none' && rate ? (
                 <StatRow>
-                  <Stat label="Chiffre d’affaires" value={formatAmount(String(sum((l) => l.revenue)?.toFixed(2)), convert)} tone="info" />
-                  <Stat label="Résultat" value={formatAmount(String(sum(net)?.toFixed(2)), convert)} />
+                  <Stat label="Chiffre d’affaires" value={formatAmount(sum((l) => l.revenue), convert)} tone="info" />
+                  <Stat label="Résultat" value={formatAmount(sum(net), convert)} />
                 </StatRow>
               ) : null}
             </Card>

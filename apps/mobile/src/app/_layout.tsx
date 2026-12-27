@@ -4,10 +4,13 @@ import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { SessionProvider, useSession } from '../auth/session-context';
 import { migrateLocalDb } from '../db/schema';
+import { watchGlobalErrors } from '../lib/report-error';
 import { AppLock } from '../security/app-lock';
 import { SyncProvider } from '../sync/sync-context';
 import { Loading } from '../ui/components';
 import { colors } from '../ui/theme';
+
+watchGlobalErrors();
 
 function RootNavigator() {
   const { loading, session, active, mustChangePassword, mfaPending, offlineBlocked } = useSession();

@@ -7,7 +7,9 @@ import { errorText } from './api';
  */
 export function useRemote<T>(load: () => Promise<T>, initial: T) {
   const [state, setState] = useState<{ data: T; loading: boolean; error: string | null }>({
-    data: initial, loading: true, error: null,
+    data: initial,
+    loading: true,
+    error: null,
   });
   const [tick, setTick] = useState(0);
   useEffect(() => {

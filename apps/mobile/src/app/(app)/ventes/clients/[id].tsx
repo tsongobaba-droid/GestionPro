@@ -1,4 +1,4 @@
-import { CUSTOMER_KINDS, type CustomerKind } from '@cacao/core';
+import { CUSTOMER_KINDS, type CustomerKind, minusDecimals, totalsByCurrency } from '@cacao/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useActiveCompany } from '../../../../auth/session-context';
@@ -26,9 +26,8 @@ export default function CustomerScreen() {
   const sales = d.sales.filter((s) => s.customer_id === c.id);
   const orders = d.orders.filter((o) => o.customer_id === c.id);
   const sum = (key: 'net_amount' | 'paid_amount' | 'balance') => {
-    const m = new Map<string, number>();
-    for (const s of sales) if (s.status === 'validated') m.set(s.currency, (m.get(s.currency) ?? 0) + Number(s[key]) - (key === 'net_amount' ? Number(s.credited_amount) : 0));
-    return [...m.entries()].map(([cur, v]) => formatAmount(v.toFixed(2), cur)).join(' + ') || '—';
+    const m = totalsByCurrency(sales.filter((s) => s.status === 'validated'), (s) => (key === 'net_amount' ? minusDecimals(s.net_amount, s.credited_amount) : s[key]));
+    return [...m.entries()].map(([cur, v]) => formatAmount(v, cur)).join(' + ') || '—';
   };
   const offline = c.code === 'à envoyer';
   const company = { name: active?.company_name ?? '', logoPath: active?.logo_path ?? null };

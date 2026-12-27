@@ -2,7 +2,7 @@ import { OBJECTIVE_METRICS, OBJECTIVE_PERIODS } from '@cacao/core';
 import { useCallback, useState } from 'react';
 import { useActiveCompany } from '../../../auth/session-context';
 import { errorText, rpc } from '../../../lib/api';
-import { supabase } from '../../../lib/supabase';
+import { listObjectives, type Objective } from '../../../services/staff';
 import { useRemote } from '../../../lib/use-remote';
 import { CURRENCIES, staffLabel, useEmployees } from '../../../staff/components';
 import { useSync } from '../../../sync/sync-context';
@@ -11,7 +11,6 @@ import { formatDate, parseAmount } from '../../../ui/format';
 
 export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
 
-interface Obj { id: string; buyer_id: string; metric: string; period: string; target: string; currency: string | null; valid_from: string; valid_to: string | null }
 
 /** Objectifs par acheteur : jour, semaine ou mois (kg, prix moyen maximum, budget, nouveaux fournisseurs, livraison, qualité). */
 export default function ObjectivesScreen() {
@@ -21,13 +20,8 @@ export default function ObjectivesScreen() {
   const manage = can('staff.update') || can('budgets.manage');
   const [msg, setMsg] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
   const [f, setF] = useState({ buyer: '', metric: 'kg', period: 'month', target: '', currency: 'USD', from: new Date().toISOString().slice(0, 10), to: '' });
-  const load = useCallback(async () => {
-    const { data, error } = await supabase.from('buyer_objectives').select('id, buyer_id, metric, period, target:target::text, currency, valid_from, valid_to')
-      .eq('company_id', companyId).eq('status', 'active').order('created_at', { ascending: false });
-    if (error) throw new Error(error.message);
-    return (data ?? []) as Obj[];
-  }, [companyId]);
-  const objs = useRemote(load, [] as Obj[]);
+  const load = useCallback(() => listObjectives(companyId), [companyId]);
+  const objs = useRemote(load, [] as Objective[]);
   const money = f.metric === 'avg_price_max' || f.metric === 'budget';
 
   async function run(fn: () => Promise<unknown>, ok: string) {

@@ -39,9 +39,7 @@ export function convert(amount: Money, target: CurrencyCode, rate: ExchangeRate)
   } else if (rate.to === amount.currency && rate.from === target) {
     factor = dec(1).div(rate.rate);
   } else {
-    throw new Error(
-      `Le taux ${rate.from}→${rate.to} ne permet pas de convertir ${amount.currency}→${target}.`,
-    );
+    throw new Error(`Le taux ${rate.from}→${rate.to} ne permet pas de convertir ${amount.currency}→${target}.`);
   }
   return {
     original: amount,

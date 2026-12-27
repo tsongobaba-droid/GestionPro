@@ -12,6 +12,7 @@ Application mobile SaaS de gestion et d'aide à la décision pour le commerce du
 | `supabase/functions` | Fonctions serveur (ex. `manage-users` : création de comptes par téléphone, réinitialisation d'accès) |
 | `supabase/tests` | Tests de sécurité multi-entreprises (exécutés puis annulés) |
 | `scripts` | Outils de développement |
+| `docs` | [Architecture](docs/architecture.md), [règles de développement et mise en production](docs/developpement.md), [intégrations](docs/integrations.md) |
 
 ## Commandes
 
@@ -19,6 +20,8 @@ Application mobile SaaS de gestion et d'aide à la décision pour le commerce du
 npm install                 # dépendances (racine du dépôt)
 npm test                    # tests unitaires
 npm run typecheck           # vérification des types
+npm run lint                # règles de qualité
+npm run format:check        # mise en forme des modules partagés
 npm run test:db             # tests de sécurité sur le projet Supabase lié (CLI supabase connectée)
 npm run test:e2e            # tests de bout en bout contre Supabase (données créées puis supprimées)
 npm run mobile              # démarre l'application (scanner le QR code avec Expo Go)

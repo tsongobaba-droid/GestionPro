@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useActiveCompany } from '../../../auth/session-context';
 import { t } from '../../../i18n';
-import { errorText, friendlyError, rpc } from '../../../lib/api';
-import { supabase } from '../../../lib/supabase';
+import { errorText, rpc } from '../../../lib/api';
+import { listPendingInvitations } from '../../../services/company';
 import { useRemote } from '../../../lib/use-remote';
 import { memberName, useMembers } from '../../../team/types';
 import { Banner, Button, Card, Field, ListItem, Loading, Muted, OnlineOnly, Screen, Tag, Title } from '../../../ui/components';
@@ -12,7 +12,6 @@ import { isPhoneLogin, displayIdentifier } from '@cacao/core';
 
 export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
 
-interface PendingInvitation { id: string; login_email: string; job_title: string | null; expires_at: string; roles: { name: string } | null }
 
 /** Liste des utilisateurs de l'entreprise (Prompt 3 §4). */
 export default function UsersScreen() {
@@ -21,13 +20,7 @@ export default function UsersScreen() {
   const members = useMembers(companyId);
   const [search, setSearch] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const loadInv = useCallback(async () => {
-    const { data, error: e } = await supabase.from('company_invitations')
-      .select('id, login_email, job_title, expires_at, roles(name)').eq('company_id', companyId).eq('status', 'pending')
-      .order('created_at', { ascending: false });
-    if (e) throw new Error(friendlyError(e.message));
-    return (data ?? []) as unknown as PendingInvitation[];
-  }, [companyId]);
+  const loadInv = useCallback(() => listPendingInvitations(companyId), [companyId]);
   const invitations = useRemote(loadInv, []);
 
   async function cancel(id: string) {

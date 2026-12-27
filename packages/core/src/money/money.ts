@@ -16,9 +16,7 @@ export function money(amount: DecimalInput, currency: CurrencyCode): Money {
 
 function assertSameCurrency(a: Money, b: Money): void {
   if (a.currency !== b.currency) {
-    throw new Error(
-      `Opération impossible entre ${a.currency} et ${b.currency} : convertir explicitement avec un taux enregistré.`,
-    );
+    throw new Error(`Opération impossible entre ${a.currency} et ${b.currency} : convertir explicitement avec un taux enregistré.`);
   }
 }
 

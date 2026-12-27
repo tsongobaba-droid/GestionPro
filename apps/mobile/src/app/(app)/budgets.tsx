@@ -4,8 +4,8 @@ import { useActiveCompany } from '../../auth/session-context';
 import { cacheKey } from '../../db/cache';
 import { useCached } from '../../db/use-cached';
 import { t } from '../../i18n';
-import { errorText, friendlyError, rpc } from '../../lib/api';
-import { supabase } from '../../lib/supabase';
+import { errorText, rpc } from '../../lib/api';
+import { listBudgets } from '../../services/company';
 import { useRemote } from '../../lib/use-remote';
 import { useSync } from '../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Muted, Screen, Subtitle, Tag, Title } from '../../ui/components';
@@ -14,10 +14,6 @@ import type { BudgetRow } from './index';
 
 export { ErrorScreen as ErrorBoundary } from '../../ui/error-screen';
 
-interface Budget {
-  id: string; buyer_id: string; amount: string; used_amount: string; remaining_amount: string; currency: 'USD' | 'CDF';
-  allocated_on: string; reason: string; status: 'active' | 'closed' | 'cancelled'; alert_threshold_pct: string;
-}
 const TONE: Record<BudgetAlert, 'success' | 'warning' | 'danger' | 'info'> = {
   ok: 'success', low: 'warning', exhausted: 'danger', exceeded: 'danger', needs_allocation: 'info',
 };
@@ -32,13 +28,7 @@ export default function BudgetsScreen() {
   const { isOnline, sync } = useSync();
   const cached = useCached<BudgetRow[]>(cacheKey(companyId, 'budgets'));
   const summary = cached?.value ?? [];
-  const load = useCallback(async () => {
-    const { data, error } = await supabase.from('buyer_budgets')
-      .select('id, buyer_id, amount:amount::text, used_amount:used_amount::text, remaining_amount:remaining_amount::text, currency, allocated_on, reason, status, alert_threshold_pct:alert_threshold_pct::text')
-      .eq('company_id', companyId).order('allocated_on', { ascending: false }).limit(200);
-    if (error) throw new Error(friendlyError(error.message));
-    return (data ?? []) as Budget[];
-  }, [companyId]);
+  const load = useCallback(() => listBudgets(companyId), [companyId]);
   const budgets = useRemote(load, []);
   const [form, setForm] = useState({ buyer: '', amount: '', currency: active.default_currency as 'USD' | 'CDF', reason: '', threshold: '20' });
   const [closing, setClosing] = useState<{ id: string; reason: string } | null>(null);

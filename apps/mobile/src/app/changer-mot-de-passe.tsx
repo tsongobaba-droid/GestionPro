@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { validatePassword } from '../auth/validation';
 import { t } from '../i18n';
-import { errorText, friendlyError } from '../lib/api';
-import { supabase } from '../lib/supabase';
+import { errorText } from '../lib/api';
+import { setPassword as changePassword, signOutHere } from '../services/account';
 import { Banner, Button, Card, Field, Muted, Screen, Title } from '../ui/components';
 
 /** Obligatoire après un mot de passe provisoire (compte créé ou accès réinitialisé par un responsable). */
@@ -21,8 +21,7 @@ export default function ChangePasswordScreen() {
     setBusy(true);
     setError(null);
     try {
-      const { error: err } = await supabase.auth.updateUser({ password, data: { must_change_password: false } });
-      if (err) throw new Error(friendlyError(err.message));
+      await changePassword(password, { firstLogin: true });
       // La session mise à jour fait disparaître cet écran automatiquement.
     } catch (x) {
       setError(errorText(x));
@@ -41,7 +40,7 @@ export default function ChangePasswordScreen() {
         <Field label={tr.identity.confirmPassword} value={confirm} onChangeText={setConfirm} secureTextEntry error={errors.confirm} />
         <Button label={tr.common.save} onPress={submit} loading={busy} />
       </Card>
-      <Button label={tr.auth.signOut} variant="link" onPress={() => void supabase.auth.signOut({ scope: 'local' })} />
+      <Button label={tr.auth.signOut} variant="link" onPress={() => void signOutHere()} />
     </Screen>
   );
 }

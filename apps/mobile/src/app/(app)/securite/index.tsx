@@ -1,12 +1,12 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Linking, Text } from 'react-native';
 import { useActiveCompany } from '../../../auth/session-context';
 import { validatePassword } from '../../../auth/validation';
 import { useAction, useRpc } from '../../../billing/components';
-import { friendlyError, rpc } from '../../../lib/api';
-import { supabase } from '../../../lib/supabase';
+import { rpc } from '../../../lib/api';
+import { listFactors, type MfaEnrollment, type MfaFactor, removeMfa, setPassword as changePassword, startMfa, verifyMfa } from '../../../services/account';
 import { useRemote } from '../../../lib/use-remote';
 import { askUnlock, phoneCanLock } from '../../../security/app-lock';
 import { KEYS, kvGet, kvPut } from '../../../security/local';
@@ -78,36 +78,24 @@ function LockCard({ required, minutes }: { required: boolean; minutes: number })
 }
 
 function MfaCard() {
-  const load = useCallback(async () => {
-    const { data, error } = await supabase.auth.mfa.listFactors();
-    if (error) throw new Error(friendlyError(error.message));
-    return data.all.map((f) => ({ id: f.id, verified: f.status === 'verified' }));
-  }, []);
-  const factors = useRemote(load, null as { id: string; verified: boolean }[] | null);
+  const factors = useRemote(listFactors, null as MfaFactor[] | null);
   const act = useAction(factors.reload);
-  const [enroll, setEnroll] = useState<{ id: string; secret: string; uri: string } | null>(null);
+  const [enroll, setEnroll] = useState<MfaEnrollment | null>(null);
   const [code, setCode] = useState('');
   const [removing, setRemoving] = useState(false);
   const active = factors.data?.find((f) => f.verified);
 
   const start = () => act.run(async () => {
-    // Une activation commencée puis abandonnée est nettoyée.
-    for (const f of factors.data ?? []) if (!f.verified) await supabase.auth.mfa.unenroll({ factorId: f.id });
-    const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Téléphone', issuer: 'CACAO PROFIT' });
-    if (error) throw new Error(friendlyError(error.message));
-    setEnroll({ id: data.id, secret: data.totp.secret, uri: data.totp.uri });
+    setEnroll(await startMfa(factors.data ?? []));
   }, 'Ajoutez maintenant le compte dans votre application d’authentification.');
   const confirm = () => act.run(async () => {
-    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: enroll!.id, code });
-    if (error) throw new Error('Code incorrect ou expiré. Attendez le code suivant puis réessayez.');
+    await verifyMfa(enroll!.id, code);
     await rpc('mfa_changed');
     setEnroll(null);
     setCode('');
   }, 'Double vérification activée. Le code sera demandé à chaque nouvelle connexion.');
   const remove = () => act.run(async () => {
-    const { error } = await supabase.auth.mfa.unenroll({ factorId: active!.id });
-    if (error) throw new Error(friendlyError(error.message));
-    await supabase.auth.refreshSession();
+    await removeMfa(active!.id);
     await rpc('mfa_changed');
     setRemoving(false);
   }, 'Double vérification retirée.');
@@ -156,8 +144,7 @@ function PasswordCard({ companyId }: { companyId: string }) {
     const bad = validatePassword(password);
     if (bad) throw new Error(bad);
     if (password !== again) throw new Error('Les deux mots de passe sont différents.');
-    const { error } = await supabase.auth.updateUser({ password });
-    if (error) throw new Error(/same|different from the old/i.test(error.message) ? 'Choisissez un mot de passe différent de l’ancien.' : friendlyError(error.message));
+    await changePassword(password);
     await rpc('sessions_close', { p_company: companyId });
     setPassword('');
     setAgain('');

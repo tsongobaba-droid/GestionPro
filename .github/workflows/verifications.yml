@@ -1,0 +1,48 @@
+# Contrôles obligatoires avant toute fusion (Prompt 16 §11). Rien n'est déployé ici :
+# la mise en production reste une action volontaire, décrite dans docs/developpement.md.
+name: Vérifications
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: verifications-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    name: Types, règles et tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      # Fichier que « expo start » crée sur chaque ordinateur (non versionné).
+      - run: echo '/// <reference types="expo/types" />' > apps/mobile/expo-env.d.ts
+      - run: npm run typecheck
+      - run: npm test
+      - name: Failles graves dans les dépendances installées sur le téléphone
+        run: npm audit --omit=dev --audit-level=critical
+
+  base:
+    name: Migrations et tests de la base
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # Base vide et jetable : toutes les migrations y sont rejouées depuis la première.
+      - name: Démarrer une base locale et appliquer les migrations
+        run: npx --yes supabase@3.6.0 start -x realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Tests de la base (droits, calculs, synchronisation, vitesse)
+        run: npm run test:db -- --local

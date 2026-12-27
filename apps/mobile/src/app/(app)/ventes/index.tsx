@@ -1,4 +1,4 @@
-import { dec } from '@cacao/core';
+import { dec, minusDecimals, sumDecimals, totalsByCurrency } from '@cacao/core';
 import { router, type Href } from 'expo-router';
 import { useActiveCompany } from '../../../auth/session-context';
 import { PendingSalesList, SaleStatusTag, useSalesData } from '../../../sales/components';
@@ -16,14 +16,15 @@ export default function SalesHome() {
   const go = (href: Href) => () => router.push(href);
   const month = new Date().toISOString().slice(0, 7);
   const monthSales = d.sales.filter((s) => s.status === 'validated' && s.sold_at.slice(0, 7) === month);
-  const totals = new Map<string, { kg: number; revenue: number; collected: number }>();
+  const totals = new Map<string, { kg: string; revenue: string; collected: string }>();
   for (const s of monthSales) {
-    const t = totals.get(s.currency) ?? { kg: 0, revenue: 0, collected: 0 };
-    t.kg += Number(s.quantity_kg); t.revenue += Number(s.net_amount) - Number(s.credited_amount); t.collected += Number(s.paid_amount);
+    const t = totals.get(s.currency) ?? { kg: '0', revenue: '0', collected: '0' };
+    t.kg = sumDecimals([t.kg, s.quantity_kg], 3);
+    t.revenue = sumDecimals([t.revenue, minusDecimals(s.net_amount, s.credited_amount)]);
+    t.collected = sumDecimals([t.collected, s.paid_amount]);
     totals.set(s.currency, t);
   }
-  const receivables = new Map<string, number>();
-  for (const r of d.receivables) receivables.set(r.currency, (receivables.get(r.currency) ?? 0) + Number(r.balance));
+  const receivables = totalsByCurrency(d.receivables, (r) => r.balance);
   const openOrders = d.orders.filter((o) => !['delivered', 'cancelled'].includes(o.status)).length;
   const drafts = d.sales.filter((s) => s.status === 'draft').length;
   const pendingReturns = d.sales.flatMap((s) => s.returns).filter((r) => r.status === 'active' && ['pending', 'quarantine', 'recheck'].includes(r.decision)).length;
@@ -48,14 +49,14 @@ export default function SalesHome() {
         <Title>Ce mois-ci</Title>
         {[...totals.entries()].map(([cur, t]) => (
           <StatRow key={cur}>
-            <Stat label={`Ventes (${monthSales.filter((s) => s.currency === cur).length})`} value={formatKg(t.kg.toFixed(3))} />
-            <Stat label="Chiffre d’affaires" value={formatAmount(t.revenue.toFixed(2), cur)} tone="info" />
-            <Stat label="Encaissé" value={formatAmount(t.collected.toFixed(2), cur)} tone="success" />
+            <Stat label={`Ventes (${monthSales.filter((s) => s.currency === cur).length})`} value={formatKg(t.kg)} />
+            <Stat label="Chiffre d’affaires" value={formatAmount(t.revenue, cur)} tone="info" />
+            <Stat label="Encaissé" value={formatAmount(t.collected, cur)} tone="success" />
           </StatRow>
         ))}
         {totals.size === 0 ? <Muted>Aucune vente validée ce mois-ci.</Muted> : null}
         {[...receivables.entries()].map(([cur, v]) => (
-          <Stat key={cur} label={`Créances clients (${cur})`} value={formatAmount(v.toFixed(2), cur)} tone={v > 0 ? 'warning' : 'neutral'} onPress={go('/ventes/creances')} />
+          <Stat key={cur} label={`Créances clients (${cur})`} value={formatAmount(v, cur)} tone={dec(v).gt(0) ? 'warning' : 'neutral'} onPress={go('/ventes/creances')} />
         ))}
         <Muted>Le chiffre d’affaires n’est pas un bénéfice : la marge se calcule avec le coût de revient du cacao.</Muted>
         {d.at ? <Muted>Données du {formatDateTime(d.at)}</Muted> : null}

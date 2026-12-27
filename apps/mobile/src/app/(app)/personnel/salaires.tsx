@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useActiveCompany } from '../../../auth/session-context';
 import { errorText, rpc } from '../../../lib/api';
-import { supabase } from '../../../lib/supabase';
+import { listPayslips, type Payslip as Slip } from '../../../services/staff';
 import { useRemote } from '../../../lib/use-remote';
 import { CURRENCIES, monthStart, todayIso, useEmployees } from '../../../staff/components';
 import { useSync } from '../../../sync/sync-context';
@@ -11,12 +11,6 @@ import { Banner, Button, Card, Choice, Field, Muted, OnlineOnly, Screen, Subtitl
 import { formatAmount, formatDate, parseAmount } from '../../../ui/format';
 
 export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
-
-interface Slip {
-  id: string; number: string; employee_id: string; period_start: string; period_end: string; base_salary: string; bonuses: string; commissions: string;
-  deductions: string; salary_advances: string; net_amount: string; currency: string; status: 'draft' | 'validated' | 'cancelled'; entry_id: string | null;
-  entry: { paid_amount: string; balance: string } | null;
-}
 
 /** Salaires simplifiés : base + primes + commissions validées − retenues − avances = net. Le paiement passe par la finance. */
 export default function PayrollScreen() {
@@ -26,13 +20,7 @@ export default function PayrollScreen() {
   const [msg, setMsg] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
   const [reason, setReason] = useState('');
   const [f, setF] = useState({ employee: '', from: monthStart(), to: todayIso(), currency: 'USD', base: '', bonuses: '', deductions: '', advances: '', notes: '' });
-  const load = useCallback(async () => {
-    const { data, error } = await supabase.from('payslips')
-      .select('id, number, employee_id, period_start, period_end, base_salary:base_salary::text, bonuses:bonuses::text, commissions:commissions::text, deductions:deductions::text, salary_advances:salary_advances::text, net_amount:net_amount::text, currency, status, entry_id, entry:finance_entries!payslips_entry_id_fkey(paid_amount:paid_amount::text, balance:balance::text)')
-      .eq('company_id', companyId).neq('status', 'cancelled').order('period_start', { ascending: false }).limit(300);
-    if (error) throw new Error(error.message);
-    return (data ?? []) as unknown as Slip[];
-  }, [companyId]);
+  const load = useCallback(() => listPayslips(companyId), [companyId]);
   const slips = useRemote(load, [] as Slip[]);
   const emp = emps.list.find((e) => e.id === f.employee);
   let preview: string | null = null;
