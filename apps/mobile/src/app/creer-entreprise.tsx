@@ -117,7 +117,7 @@ export default function CreateCompanyScreen() {
         <Field label="Adresse" value={form.address} onChangeText={set('address')} />
         <Button label={tr.company.create} onPress={submit} loading={busy} disabled={!isOnline} />
       </Card>
-      <Button label={tr.auth.signOut} variant="link" onPress={() => void supabase.auth.signOut()} />
+      <Button label={tr.auth.signOut} variant="link" onPress={() => void supabase.auth.signOut({ scope: 'local' })} />
     </Screen>
   );
 }

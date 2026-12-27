@@ -9,8 +9,9 @@ import { useSync } from '../../../../sync/sync-context';
 import { Banner, Button, Card, Field, ListItem, Muted, Screen, Subtitle, Tag, Title } from '../../../../ui/components';
 import { formatAmount, formatDate, formatDateTime } from '../../../../ui/format';
 
-type Action = 'suspend' | 'reactivate' | 'cancel' | 'extend' | 'trial';
+type Action = 'support' | 'suspend' | 'reactivate' | 'cancel' | 'extend' | 'trial';
 const LABELS: Record<Action, string> = {
+  support: 'Demander un accès de support',
   suspend: 'Suspendre', reactivate: 'Réactiver', cancel: 'Annuler l’abonnement', extend: 'Prolonger l’échéance', trial: 'Offrir une période d’essai',
 };
 
@@ -30,6 +31,7 @@ export default function KtsCustomer() {
   const h = history.data;
   const stopped = c.status === 'suspended' || c.status === 'cancelled';
   const actions: Action[] = stopped ? ['reactivate', 'trial'] : ['suspend', 'cancel', ...(c.current_period_end ? ['extend' as const] : []), ...(c.status === 'active' ? [] : ['trial' as const])];
+  actions.push('support');
   const needsDays = action === 'extend' || action === 'trial';
   const n = Number.parseInt(days, 10);
   return (
@@ -55,7 +57,7 @@ export default function KtsCustomer() {
             {needsDays ? <Field label="Nombre de jours" value={days} onChangeText={setDays} keyboardType="number-pad" maxLength={3} /> : null}
             <Field label="Motif (visible par le client)" value={reason} onChangeText={setReason} maxLength={300} />
             <Button label={`Confirmer : ${LABELS[action]}`} loading={act.busy} disabled={reason.trim().length < 3 || (needsDays && !(n >= 1 && n <= 366))}
-                    onPress={() => void act.run(() => rpc('admin_subscription_action', { p_company: id, p_action: action, p_reason: reason, p_data: needsDays ? { days: n } : {} }))
+                    onPress={() => void act.run(() => (action === 'support' ? rpc('admin_support_request', { p_company: id, p_reason: reason }) : rpc('admin_subscription_action', { p_company: id, p_action: action, p_reason: reason, p_data: needsDays ? { days: n } : {} })))
                       .then((ok) => { if (ok) { setAction(null); setReason(''); } })} />
             <Button label="Retour" variant="link" onPress={() => setAction(null)} />
           </>

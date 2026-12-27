@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { authErrorMessage, validateEmail, validatePassword } from '../../auth/validation';
 import { t } from '../../i18n';
 import { supabase } from '../../lib/supabase';
-import { Banner, Button, Card, Field, Screen, Title } from '../../ui/components';
+import { LEGAL_VERSION } from '../../security/legal';
+import { Banner, Button, Card, Field, Muted, Screen, Title } from '../../ui/components';
 
 export default function SignUpScreen() {
   const tr = t();
@@ -33,7 +34,9 @@ export default function SignUpScreen() {
     setBusy(false);
     if (err) return setError(authErrorMessage(err.message));
     // Si la confirmation d'e-mail est active, aucune session n'est ouverte tout de suite.
-    if (!data.session) setDone(true);
+    if (!data.session) return setDone(true);
+    // Accord donné à l'inscription, enregistré avec la version des textes.
+    for (const doc of ['privacy', 'terms']) await supabase.rpc('legal_accept', { p_document: doc, p_version: LEGAL_VERSION });
   }
 
   return (
@@ -54,6 +57,9 @@ export default function SignUpScreen() {
                    keyboardType="email-address" autoComplete="email" error={errors.email} />
             <Field label={tr.auth.password} value={password} onChangeText={setPassword} secureTextEntry
                    autoComplete="new-password" error={errors.password} placeholder={tr.auth.passwordRule} />
+            <Muted>En créant un compte, vous acceptez les conditions d’utilisation et la politique de confidentialité.</Muted>
+            <Button label="Lire les conditions" variant="link" onPress={() => router.push('/legal/terms')} />
+            <Button label="Lire la politique de confidentialité" variant="link" onPress={() => router.push('/legal/privacy')} />
             <Button label={tr.auth.signUp} onPress={submit} loading={busy} />
           </>
         )}

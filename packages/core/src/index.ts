@@ -21,3 +21,4 @@ export * from './analytics/analytics';
 export * from './intelligence/intelligence';
 export * from './notifications/notifications';
 export * from './billing/billing';
+export * from './security/security';

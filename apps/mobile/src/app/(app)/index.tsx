@@ -6,7 +6,6 @@ import { useActiveCompany } from '../../auth/session-context';
 import { cacheKey } from '../../db/cache';
 import { useCached } from '../../db/use-cached';
 import { t } from '../../i18n';
-import { supabase } from '../../lib/supabase';
 import { useSync } from '../../sync/sync-context';
 import { Banner, Button, Card, Choice, Muted, Screen, Stat, StatRow, Subtitle, Tag, Tile, TileGrid, Title } from '../../ui/components';
 import { formatAmount, formatKg } from '../../ui/format';
@@ -46,7 +45,7 @@ const nowDate = () => new Date();
 /** Tableau de bord adapté au profil (Prompt 3 §13) : seules les informations autorisées sont affichées. */
 export default function HomeScreen() {
   const tr = t();
-  const { session, active, memberships, setActiveCompany, can, companyId, userId } = useActiveCompany();
+  const { session, active, memberships, setActiveCompany, can, companyId, userId, mfaMissing, signOut: endSession } = useActiveCompany();
   const { unsent, isOnline, lastLog } = useSync();
   const [logoutBlocked, setLogoutBlocked] = useState(false);
   const [switching, setSwitching] = useState(false);
@@ -65,7 +64,7 @@ export default function HomeScreen() {
   async function signOut() {
     // Ne jamais perdre une opération non synchronisée.
     if (unsent > 0) return setLogoutBlocked(true);
-    await supabase.auth.signOut();
+    await endSession();
   }
 
   const isBuyer = can('purchases.create');
@@ -109,7 +108,8 @@ export default function HomeScreen() {
         ) : null}
       </Card>
 
-      {!active.writable ? (
+      {mfaMissing ? <Button label="🔐 Votre entreprise exige la double vérification : l’activer" onPress={go('/securite')} /> : null}
+      {!active.writable && !mfaMissing ? (
         <>
           <Banner kind="warning">{tr.labels.readOnly}</Banner>
           <Button label="💎 Voir mon abonnement" onPress={go('/abonnement')} />

@@ -27,6 +27,9 @@ declare
   t text;
   passed text[] := '{}';
 begin
+  -- Le test lit des calculs internes, fermés aux utilisateurs depuis le Prompt 14 : ouverture limitée à cette transaction annulée.
+  execute (select string_agg(format('grant execute on function %s to authenticated', p.oid::regprocedure), '; ') from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'app' and p.proname in ('has_depot_permission', 'has_permission_for', 'role_permission_codes'));
   -- ---------------------------------------------------------------
   -- Outils de test (temporaires, annulés avec le reste)
   -- ---------------------------------------------------------------

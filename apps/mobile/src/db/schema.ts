@@ -1,4 +1,5 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { databaseKey } from '../lib/secure-storage';
 
 /**
  * Base locale SQLite (hors connexion). Migrations versionnées par PRAGMA user_version.
@@ -180,6 +181,10 @@ const MIGRATIONS: readonly string[] = [
 export const LOCAL_SCHEMA_VERSION = MIGRATIONS.length;
 
 export async function migrateLocalDb(db: SQLiteDatabase): Promise<void> {
+  // Base chiffrée (SQLCipher) dans l'application installée : la clé doit être donnée avant toute autre commande.
+  // Dans Expo Go, SQLCipher n'existe pas : cette ligne est sans effet et la base n'est pas chiffrée.
+  const key = await databaseKey();
+  if (key) await db.execAsync(`PRAGMA key = "x'${key}'"`);
   await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   let version = row?.user_version ?? 0;

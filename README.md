@@ -254,3 +254,30 @@ Deux espaces séparés : **Gestion → 💎 Abonnement** pour les clients, et **
 **Brancher un prestataire de paiement (non fait, rien n'est simulé).** Il faut un contrat avec le prestataire, ses clés (à placer dans les secrets Supabase, jamais dans le code) et sa documentation de notification. Une fonction serveur devra vérifier la signature du prestataire puis appeler `billing_provider_event` (réservée au serveur), qui recontrôle le montant et la devise. Le renouvellement automatique reste indisponible tant qu'aucun prestataire n'est actif.
 
 Tests : `supabase/tests/012_billing.sql` (les 16 contrôles demandés) et `packages/core/test/prompt13.test.ts`.
+
+## Sécurité, confidentialité et sauvegardes (Prompt 14)
+
+- **Isolement** : règles RLS sur toutes les tables, droits minimaux. `supabase/tests/013_security.sql` parcourt automatiquement toutes les tables rattachées à une entreprise et échoue si une table sans RLS, un droit excessif ou une fonction interne ouverte apparaît plus tard.
+- **Contrôle avant chaque requête d'API** (`api_guard.check_request`) : session toujours existante, double vérification, 300 écritures par minute et par utilisateur. En cas de panne de ce contrôle, les droits restent vérifiés par la base. Pour le désactiver en urgence : `alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config';`
+- **Sessions et appareils** (Gestion → Sécurité) : révoquer un téléphone perdu ferme sa session aussitôt, en lecture comme en envoi. À la reconnexion, l'application efface les copies locales et garde les saisies pas encore envoyées. Un compte désactivé ne peut plus se connecter.
+- **Double vérification** (TOTP, Google Authenticator) : au choix de chacun, et exigible par l'entreprise pour le propriétaire, l'administrateur, la finance et le gestionnaire. Jamais imposée aux acheteurs de terrain.
+- **Téléphone** : session dans le stockage sécurisé du système ; verrouillage par empreinte ou code ; connexion demandée après 30 jours sans Internet (réglable) ; attente croissante après 5 mots de passe incorrects. Base locale chiffrée par **SQLCipher dans l'application installée seulement** (Expo Go ne le permet pas).
+- **Journaux** : `audit_logs`, `security_events` et le journal de l'administration ne peuvent être ni modifiés ni supprimés par l'API, même avec la clé de service.
+- **Mes données** : export complet, correction, fermeture, suppression (Gestion → Sécurité → Mes données). Rien n'est supprimé automatiquement. Textes légaux dans `apps/mobile/src/security/legal.ts` : **projet à faire relire par un juriste**.
+- **KING TECH → Sécurité** : incidents, demandes, sauvegardes, événements, sessions, alertes techniques. Un accès de support demande l'accord du propriétaire, dure 72 h au maximum et est journalisé.
+
+### Sauvegardes
+
+```bash
+npm run backup        # tables, comptes et fichiers, chiffrés (AES-256-GCM), relus et vérifiés
+npm run backup:test   # recrée la sauvegarde dans un espace temporaire, compare tout, puis annule
+```
+
+Les fichiers et la clé restent hors de GitHub. Conservation : 7 jours, 4 semaines, 12 mois. **Sans la clé, une sauvegarde est illisible.**
+
+### Limites connues
+
+- L'offre gratuite de Supabase ne garantit pas de sauvegarde restaurable : seules celles du script comptent, et il doit être lancé régulièrement.
+- Les échecs de connexion sont signalés par l'application ; la limite réelle des essais est celle de Supabase Auth. Un attaquant qui n'utilise pas l'application n'apparaît pas dans ce relevé.
+- Les codes de double vérification ne sont pas sauvegardés : après une restauration complète, chacun réactive la sienne.
+- La restauration dans un projet Supabase neuf suit une procédure écrite, pas encore essayée en réel.

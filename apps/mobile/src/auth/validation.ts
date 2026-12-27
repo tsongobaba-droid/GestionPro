@@ -16,6 +16,7 @@ export function validatePassword(password: string): string | null {
 export function authErrorMessage(message: string): string {
   const m = message.toLowerCase();
   if (m.includes('invalid login credentials')) return 'E-mail ou mot de passe incorrect.';
+  if (m.includes('banned')) return 'Ce compte est désactivé. Contactez votre responsable.';
   if (m.includes('email not confirmed')) return 'Adresse e-mail non confirmée : ouvrez le lien reçu par e-mail.';
   if (m.includes('already registered') || m.includes('already been registered'))
     return 'Un compte existe déjà avec cette adresse.';

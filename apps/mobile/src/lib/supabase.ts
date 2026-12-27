@@ -1,6 +1,6 @@
-import 'expo-sqlite/localStorage/install';
 import { createClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
+import { secureStorage } from './secure-storage';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -14,11 +14,11 @@ if (!url || !key) {
 /**
  * Client Supabase de l'application. Clé PUBLIABLE uniquement : toutes les
  * protections reposent sur l'authentification + RLS côté serveur.
- * La session est conservée via le stockage local expo-sqlite (recommandation Expo SDK 58).
+ * La session est conservée dans le stockage sécurisé du téléphone (Prompt 14), jamais en clair.
  */
 export const supabase = createClient(url, key, {
   auth: {
-    storage: localStorage,
+    storage: secureStorage,
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,

@@ -35,8 +35,10 @@
           "imageWidth": 76
         }
       ],
-      "expo-sqlite",
-      "expo-sharing"
+      ["expo-sqlite", { "useSQLCipher": true }],
+      "expo-sharing",
+      "expo-secure-store",
+      ["expo-local-authentication", { "faceIDPermission": "Déverrouiller CACAO PROFIT avec votre visage." }]
     ],
     "experiments": {
       "typedRoutes": true,

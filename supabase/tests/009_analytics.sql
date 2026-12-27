@@ -33,6 +33,9 @@ declare
   pm_to date := date_trunc('month', current_date)::date - 1;
   passed text[] := '{}';
 begin
+  -- Le test lit des calculs internes, fermés aux utilisateurs depuis le Prompt 14 : ouverture limitée à cette transaction annulée.
+  execute (select string_agg(format('grant execute on function %s to authenticated', p.oid::regprocedure), '; ') from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'app' and p.proname in ('pct_change'));
   create function pg_temp.as_user(u uuid) returns void language plpgsql as $f$
   begin
     perform set_config('role', 'authenticated', true);

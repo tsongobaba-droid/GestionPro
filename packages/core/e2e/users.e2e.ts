@@ -80,9 +80,8 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (companyId) {
-    const del = await admin.from('companies').delete().eq('id', companyId);
+    const del = await admin.rpc('svc_purge_test_company', { p_company: companyId });
     if (del.error) throw new Error(`Nettoyage impossible : ${del.error.message}`);
-    await admin.from('audit_logs').delete().eq('company_id', companyId);
   }
   for (const id of created) await admin.auth.admin.deleteUser(id);
 }, 60_000);
@@ -188,9 +187,8 @@ describe('Prompt 3 de bout en bout', () => {
       p_company: companyId, p_user: buyerId, p_status: 'suspended', p_reason: 'Fin de campagne',
     });
     expect(off.error).toBeNull();
-    const { client: buyer } = await signIn(buyerPhone, 'Nouveau-2026');
-    expect((await buyer.rpc('my_companies')).data).toEqual([]);
-    expect((await buyer.from('price_approvals').select('id')).data).toEqual([]);
+    const again = await signIn(buyerPhone, 'Nouveau-2026');
+    expect(again.error?.message).toMatch(/banned/i); // nouvelle connexion refusée par Supabase Auth
     const kept = await owner.from('price_approvals').select('id').eq('requested_by', buyerId);
     expect(kept.data?.length).toBeGreaterThan(0);
   }, 60_000);

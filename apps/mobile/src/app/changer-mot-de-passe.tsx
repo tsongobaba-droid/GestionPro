@@ -41,7 +41,7 @@ export default function ChangePasswordScreen() {
         <Field label={tr.identity.confirmPassword} value={confirm} onChangeText={setConfirm} secureTextEntry error={errors.confirm} />
         <Button label={tr.common.save} onPress={submit} loading={busy} />
       </Card>
-      <Button label={tr.auth.signOut} variant="link" onPress={() => void supabase.auth.signOut()} />
+      <Button label={tr.auth.signOut} variant="link" onPress={() => void supabase.auth.signOut({ scope: 'local' })} />
     </Screen>
   );
 }

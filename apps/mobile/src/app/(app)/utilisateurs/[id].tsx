@@ -53,6 +53,7 @@ export default function UserDetailScreen() {
   const [info, setInfo] = useState<{ fullName: string; phone: string; jobTitle: string } | null>(null);
   const [reason, setReason] = useState('');
   const [tempPassword, setTempPassword] = useState('');
+  const [secReason, setSecReason] = useState('');
   const [overrides, setOverrides] = useState<{ granted: string[]; denied: string[] } | null>(null);
   const [zoneForm, setZoneForm] = useState({ zoneId: '', primary: false, supervisor: '' });
   const [depotForm, setDepotForm] = useState<{ depotId: string; primary: boolean; restrict: string[] | null }>({ depotId: '', primary: false, restrict: null });
@@ -159,6 +160,18 @@ export default function UserDetailScreen() {
           <Button label="Réinitialiser" variant="secondary" disabled={!editable || tempPassword.length < 8} loading={busy}
                   onPress={() => void run(() => manageUsers({ action: 'reset_password', company_id: companyId, user_id: m.user_id,
                     password: tempPassword }).then(() => setTempPassword('')), 'Accès réinitialisé : communiquez le mot de passe provisoire.')} />
+        </Card>
+      ) : null}
+
+      {can('devices.manage') && !isMe ? (
+        <Card>
+          <Subtitle>Sécurité du compte</Subtitle>
+          <Muted>Téléphone perdu ? Déconnectez la personne, puis réinitialisez son mot de passe. Pour bloquer un seul appareil : Gestion → Sécurité.</Muted>
+          <Field label="Motif" value={secReason} onChangeText={setSecReason} maxLength={200} />
+          <Button label="Déconnecter tous ses appareils" variant="secondary" disabled={!isOnline || secReason.trim().length < 3} loading={busy}
+                  onPress={() => void run(() => rpc('sessions_close', { p_company: companyId, p_user: m.user_id }), 'Appareils déconnectés.')} />
+          <Button label="Retirer sa double vérification (téléphone de codes perdu)" variant="link" disabled={!isOnline || busy || secReason.trim().length < 3}
+                  onPress={() => void run(() => rpc('member_mfa_reset', { p_company: companyId, p_user: m.user_id, p_reason: secReason }), 'Double vérification retirée : la personne doit se reconnecter.')} />
         </Card>
       ) : null}
 

@@ -1,4 +1,4 @@
-import type { SyncLogEntry } from '@cacao/core';
+import { securityRefusal, type SyncLogEntry } from '@cacao/core';
 import { useNetworkState } from 'expo-network';
 import { useSQLiteContext } from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -25,7 +25,7 @@ const AUTO_SYNC_INTERVAL_MS = 60_000;
 
 export function SyncProvider({ children }: { children: ReactNode }) {
   const db = useSQLiteContext();
-  const { session, active, deviceId } = useSession();
+  const { session, active, deviceId, refreshMemberships } = useSession();
   const network = useNetworkState();
   const isOnline = network.isConnected === true && network.isInternetReachable !== false;
   const [syncing, setSyncing] = useState(false);
@@ -47,6 +47,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       try {
         const log = await runSync(db, { deviceId, companyId: active?.company_id ?? null, permissions: active?.permissions ?? [], trigger });
         setLastLog(log);
+        // Session fermée à distance ou code demandé : on le découvre aussi pendant une synchronisation.
+        if (log.error && securityRefusal(log.error)) await refreshMemberships();
         return log;
       } catch (e) {
         const log: SyncLogEntry = {
@@ -63,7 +65,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         setVersion((v) => v + 1);
       }
     },
-    [db, deviceId, userId, active, refreshCount],
+    [db, deviceId, userId, active, refreshCount, refreshMemberships],
   );
 
   const notifyChange = useCallback(() => {

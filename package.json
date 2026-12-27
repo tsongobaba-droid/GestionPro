@@ -13,7 +13,9 @@
     "lint": "npm run lint --workspaces --if-present",
     "mobile": "npm run start --workspace apps/mobile",
     "test:db": "node scripts/test-db.mjs",
-    "test:e2e": "node scripts/test-e2e.mjs"
+    "test:e2e": "node scripts/test-e2e.mjs",
+    "backup": "node scripts/backup.mjs",
+    "backup:test": "node scripts/restore-test.mjs"
   },
   "engines": {
     "node": ">=20"

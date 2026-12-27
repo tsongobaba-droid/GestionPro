@@ -36,6 +36,7 @@ export default function KtsHome() {
   return (
     <Screen>
       <Banner kind="info">Espace KING TECH SOLUTIONS. Vous voyez les abonnements et paiements, jamais les achats, stocks ou ventes des clients.</Banner>
+      {me.data.mfa === false ? <Banner kind="warning">Votre compte contrôle tous les clients : activez la double vérification dans Gestion → Sécurité.</Banner> : null}
       <TileGrid>
         <Tile icon="💳" label="Paiements" hint={d.pending_payments ? `${d.pending_payments} à vérifier` : 'Rien à vérifier'} badge={d.pending_payments ? String(d.pending_payments) : null}
               tone={d.pending_payments ? 'gold' : 'green'} onPress={go('/kts/paiements')} />
@@ -43,6 +44,7 @@ export default function KtsHome() {
         <Tile icon="🏷️" label="Formules et prix" hint="Tarifs FC et USD, limites" onPress={go('/kts/formules')} />
         <Tile icon="🎁" label="Promotions" hint="Codes et réductions" onPress={go('/kts/promotions')} />
         <Tile icon="⚙️" label="Réglages" hint="Essai, tolérance, paiements" onPress={go('/kts/reglages')} />
+        {me.data.permissions.includes('security.read') ? <Tile icon="🛡️" label="Sécurité" hint="Incidents, sessions, sauvegardes" badge={me.data.alerts ? String(me.data.alerts) : null} tone={me.data.alerts ? 'gold' : undefined} onPress={go('/kts/securite')} /> : null}
         <Tile icon="📜" label="Journal" hint="Actions des administrateurs" onPress={go('/kts/journal')} />
       </TileGrid>
       <Card>

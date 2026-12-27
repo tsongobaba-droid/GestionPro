@@ -1,7 +1,10 @@
+import { SECURITY_REFUSAL_LABELS, securityRefusal } from '@cacao/core';
 import { supabase } from './supabase';
 
 /** Traduit les erreurs techniques en messages compréhensibles (les messages métier du serveur sont déjà en français). */
 export function friendlyError(message: string): string {
+  const refusal = securityRefusal(message);
+  if (refusal) return SECURITY_REFUSAL_LABELS[refusal];
   const m = message.toLowerCase();
   if (m.includes('failed to fetch') || m.includes('network request failed') || m.includes('networkerror'))
     return 'Connexion Internet indisponible : réessayez une fois connecté.';

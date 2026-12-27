@@ -27,6 +27,11 @@ export default function AppLayout() {
     >
       <Stack.Screen name="index" options={{ title: 'CACAO PROFIT' }} />
       <Stack.Screen name="gestion" options={{ title: 'Gestion' }} />
+      <Stack.Screen name="securite/index" options={{ title: 'Sécurité' }} />
+      <Stack.Screen name="securite/entreprise" options={{ title: 'Sécurité de l’entreprise' }} />
+      <Stack.Screen name="securite/donnees" options={{ title: 'Mes données' }} />
+      <Stack.Screen name="kts/securite" options={{ title: 'Sécurité de la plateforme' }} />
+      <Stack.Screen name="kts/incident/[id]" options={{ title: 'Incident' }} />
       <Stack.Screen name="abonnement/index" options={{ title: 'Abonnement' }} />
       <Stack.Screen name="kts/index" options={{ title: 'KING TECH SOLUTIONS' }} />
       <Stack.Screen name="kts/paiements" options={{ title: 'Paiements des abonnements' }} />

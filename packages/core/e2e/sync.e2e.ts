@@ -59,10 +59,8 @@ beforeAll(async () => {
 afterAll(async () => {
   // Nettoyage complet (clé secrète, hors RLS) : entreprise puis utilisateur.
   if (companyId) {
-    const del = await admin.from('companies').delete().eq('id', companyId);
+    const del = await admin.rpc('svc_purge_test_company', { p_company: companyId });
     if (del.error) throw new Error(`Nettoyage impossible : ${del.error.message}`);
-    // L'historique d'audit survit volontairement à une purge : on l'efface ici car il s'agit d'un test.
-    await admin.from('audit_logs').delete().eq('company_id', companyId);
   }
   if (userId) await admin.auth.admin.deleteUser(userId);
 }, 60_000);
@@ -134,9 +132,11 @@ describe('Bout en bout : application ↔ Supabase', () => {
 
   it('refuse la synchronisation depuis un appareil révoqué', async () => {
     const deviceId = newId();
-    const reg = await client.from('user_devices').insert({ id: deviceId, user_id: userId, company_id: companyId, platform: 'android' });
+    const reg = await client.rpc('device_register', { p_company: companyId, p_device: deviceId, p_platform: 'android' });
     expect(reg.error).toBeNull();
-    const rev = await client.from('user_devices').update({ revoked_at: new Date().toISOString(), revoked_by: userId }).eq('id', deviceId);
+    // Déclaration directe et annulation de la révocation : interdites.
+    expect((await client.from('user_devices').update({ revoked_at: null }).eq('id', deviceId)).error).not.toBeNull();
+    const rev = await admin.from('user_devices').update({ revoked_at: new Date().toISOString() }).eq('id', deviceId);
     expect(rev.error).toBeNull();
     const store = new MemoryOutboxStore();
     const op = rateOp('2950');
