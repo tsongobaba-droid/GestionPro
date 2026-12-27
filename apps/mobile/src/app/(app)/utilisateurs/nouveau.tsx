@@ -8,6 +8,8 @@ import { useSync } from '../../../sync/sync-context';
 import { useRoles } from '../../../team/types';
 import { Banner, Button, Card, Choice, Field, Muted, OnlineOnly, Screen, Title } from '../../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /**
  * Ajout d'un utilisateur (Prompt 3 §4) :
  *  - « Créer le compte » : identifiant (téléphone ou e-mail) + mot de passe provisoire remis en main propre ;

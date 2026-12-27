@@ -5,6 +5,8 @@ import { Availability, Chips, CURRENCIES, Explain, kgs, pcts, Row, unitPrice, ty
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, Loading, OnlineOnly, Screen, Subtitle, Tag } from '../../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface ZoneRow {
   id: string; name: string; kg: string; purchases: number; avg_price: string | null; kg_30d: string; suppliers: number; suppliers_active: number;
   avg_humidity: string | null; yield_pct: string | null; lots: number; transport_per_kg: string | null; cost_per_dry_kg: string | null; sale_price: string | null;

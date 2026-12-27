@@ -8,6 +8,8 @@ import { createSupplier } from '../../../purchases/store';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, Muted, Screen, Title } from '../../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Création d'un fournisseur — fonctionne sans Internet ; le code F-xxxxx est attribué par le serveur. */
 export default function NewSupplierScreen() {
   const db = useSQLiteContext();

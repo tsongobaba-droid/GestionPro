@@ -7,6 +7,8 @@ import { listAdvances } from '../../../purchases/store';
 import { Button, Card, Choice, ListItem, Muted, Screen, Stat, StatRow, Tag, Title } from '../../../ui/components';
 import { formatAmount, formatDate } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Avances aux fournisseurs (Prompt 4 §4) : une avance est une créance sur le fournisseur, pas une dépense. */
 export default function AdvancesScreen() {
   const { companyId, can } = useActiveCompany();

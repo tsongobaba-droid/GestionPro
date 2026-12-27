@@ -8,6 +8,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Field, Loading, Muted, OnlineOnly, Screen, Subtitle, Tag, Toggle } from '../../../ui/components';
 import { colors, spacing } from '../../../ui/theme';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface Settings {
   drying_max_days: number; missing_result_days: number; reminder_hours: number; escalate_hours: number; disabled_categories: string[];
   external_channels: string[]; sms_provider: string | null; email_provider: string | null; whatsapp_provider: string | null; can_edit: boolean; rules_note: string;

@@ -5,8 +5,10 @@ import { useActiveCompany } from '../../../auth/session-context';
 import { lotLabel, lotSyncTag, STATUS_TONE } from '../../../drying/components';
 import { listLots } from '../../../drying/store';
 import { useLocal, useRefs } from '../../../purchases/refs';
-import { Button, Card, Choice, Field, ListItem, Muted, Screen, Stat, StatRow, Tag, Title } from '../../../ui/components';
+import { Button, Card, Choice, Empty, Field, ListItem, Paged, Screen, Stat, StatRow, Tag, Title } from '../../../ui/components';
 import { formatDate, formatKg } from '../../../ui/format';
+
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
 
 type Filter = 'open' | 'done' | 'all';
 
@@ -41,7 +43,7 @@ export default function LotsScreen() {
       <Card>
         <Choice value={filter} onChange={setFilter} options={[{ value: 'open', label: 'En cours' }, { value: 'done', label: 'Terminés' }, { value: 'all', label: 'Tous' }]} />
         <Field label="Rechercher" value={q} onChangeText={setQ} placeholder="Numéro, dépôt ou zone" />
-        {list.map((l) => {
+        <Paged items={list} empty={<Empty icon="sun" title="Aucun lot" text="Synchronisez ou créez-en un." />} render={(l) => {
           const st = lotSyncTag(l);
           return (
             <ListItem key={l.id} title={`${l.number ?? 'Lot provisoire'} · ${formatKg(l.initial_kg)}`}
@@ -49,8 +51,7 @@ export default function LotsScreen() {
                       right={<Tag label={st ? st.label.slice(0, 18) : lotLabel.status(l.status)} tone={st?.tone ?? STATUS_TONE[l.status]} />}
                       onPress={() => router.push({ pathname: '/sechage/[id]', params: { id: l.id } })} />
           );
-        })}
-        {list.length === 0 ? <Muted>Aucun lot. Synchronisez ou créez-en un.</Muted> : null}
+        }} />
       </Card>
     </Screen>
   );

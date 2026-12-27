@@ -281,3 +281,24 @@ Les fichiers et la clé restent hors de GitHub. Conservation : 7 jours, 4 semain
 - Les échecs de connexion sont signalés par l'application ; la limite réelle des essais est celle de Supabase Auth. Un attaquant qui n'utilise pas l'application n'apparaît pas dans ce relevé.
 - Les codes de double vérification ne sont pas sauvegardés : après une restauration complète, chacun réactive la sienne.
 - La restauration dans un projet Supabase neuf suit une procédure écrite, pas encore essayée en réel.
+
+## Interface et identité visuelle (Prompt 15)
+
+- **Identité** : `apps/mobile/src/ui/theme.ts` (couleurs, tailles, espacements) est la source commune des écrans et des graphiques (les rapports PDF ont leur propre feuille de style). `packages/core/test/theme.test.mjs` échoue si un contraste passe sous 4,5 pour 1 ou si une icône manque. Icônes : [Lucide](https://lucide.dev) (licence ISC).
+- **Logo** : `scripts/brand.mjs` produit à partir d'un seul dessin les fichiers de `assets/brand`, l'icône Android, l'écran de démarrage et `logo-data.ts`. Il demande `@resvg/resvg-js`, installé hors du projet (`RESVG_DIR`).
+- **Navigation** : `packages/core/src/navigation/navigation.ts` décrit une seule fois toutes les fonctions, leurs permissions, les onglets et les actions rapides. Ajouter une fonction ici la fait apparaître dans Opérations, la recherche et les accès rapides, pour les seuls profils autorisés.
+- **Accueil par profil** : direction et finance, acheteur, magasinier, consultation. Les chiffres viennent de `public.home_summary`, qui ne renvoie que les parties autorisées ; la dernière copie reste lisible sans Internet, avec sa date.
+- **Composants communs** (`src/ui/components.tsx`, `pickers.tsx`, `navigation.tsx`) : `Screen`, `Card`, `Button` (propriété `confirm` pour les actions importantes), `Field` (calendrier pour les dates), `Choice` (liste au-delà de 6 options), `Paged`, `Empty`, `Denied`, `Banner`, `Stat`, `Tile`. Un nouvel écran les réutilise.
+- **Panne d'un écran** : chaque route exporte `ErrorBoundary` ; l'utilisateur voit une explication et peut réessayer ou revenir à l'accueil, le reste de l'application continue.
+- **Calculateurs** : trois blocs distincts, *Théorique*, *Estimé* et *Réel*. Une estimation n'est jamais présentée comme un résultat réel.
+- **Langues** : les composants traduisent eux-mêmes ce qu'ils affichent (`src/i18n/translate.ts`), le texte français servant de clé. `npm run i18n:extract` produit la liste à traduire. Seul le français est livré ; le kiswahili et l'anglais sont prévus dans le code mais ne sont pas proposés tant qu'ils ne sont pas traduits.
+
+### Aperçu sans compte ni données réelles
+
+```bash
+npm run preview --workspace apps/mobile   # puis http://localhost:8090/?as=owner
+```
+
+Profils : `owner`, `buyer`, `depot`, `expired`, `none`. C'est la vraie application avec un faux serveur local (`apps/mobile/preview`), activé seulement par `CACAO_PREVIEW=1` et jamais inclus dans une construction normale.
+
+Tests : `supabase/tests/014_interface.sql`, `packages/core/test/prompt15.test.ts` et `theme.test.mjs`.

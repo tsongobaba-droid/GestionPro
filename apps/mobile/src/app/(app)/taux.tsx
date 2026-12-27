@@ -10,6 +10,8 @@ import { useSync } from '../../sync/sync-context';
 import { Banner, Button, Card, Field, Muted, Screen, Title } from '../../ui/components';
 import { colors } from '../../ui/theme';
 
+export { ErrorScreen as ErrorBoundary } from '../../ui/error-screen';
+
 interface RateRow {
   id: string;
   rate: string;

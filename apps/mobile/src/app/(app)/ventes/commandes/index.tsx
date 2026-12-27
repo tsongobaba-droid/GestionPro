@@ -6,6 +6,8 @@ import { PendingSalesList, salesLabel, useSalesData } from '../../../../sales/co
 import { Button, Card, Choice, ListItem, Muted, Screen, Tag } from '../../../../ui/components';
 import { formatAmount, formatDate, formatKg } from '../../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../../ui/error-screen';
+
 /** Commandes clients (Prompt 7 §4) : une commande n'est jamais une vente. */
 export default function OrdersScreen() {
   const { companyId, can } = useActiveCompany();

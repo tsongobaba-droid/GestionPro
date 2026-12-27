@@ -4,6 +4,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Card, ListItem, Muted, Screen, Subtitle } from '../../../ui/components';
 import { formatDateTime } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Journal des actions de l'administration commerciale (non modifiable). */
 export default function KtsLog() {
   const { isOnline } = useSync();

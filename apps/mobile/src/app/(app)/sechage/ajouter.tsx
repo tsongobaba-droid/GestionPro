@@ -11,6 +11,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Muted, Screen, Subtitle, Title } from '../../../ui/components';
 import { formatDate, formatKg, parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /**
  * Ajout d'un achat à un lot et répartition d'un achat entre plusieurs lots (Prompt 5 §4).
  * Paramètres : lot (ajouter à ce lot) et/ou purchase (répartir cet achat).

@@ -6,6 +6,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, Muted, Screen, Stat, StatRow, Subtitle, Tile, TileGrid, Title } from '../../../ui/components';
 import { formatAmount, formatDateTime } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Accueil Finance (Prompt 8) : grandes tuiles, trésorerie par type de compte et par devise, saisies en attente. */
 export default function FinanceHome() {
   const { companyId, can } = useActiveCompany();

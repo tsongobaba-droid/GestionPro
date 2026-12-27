@@ -9,6 +9,8 @@ import { useSync } from '../../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Muted, Screen, Stat, StatRow, Subtitle, Tag, Title } from '../../../../ui/components';
 import { formatAmount, formatDate, formatKg, parseAmount } from '../../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../../ui/error-screen';
+
 /** Fiche client (Prompt 7 §1) : coordonnées, historique, solde, relevé de compte, modification et statut. */
 export default function CustomerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

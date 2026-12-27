@@ -9,6 +9,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Button, Card, Field, ListItem, Muted, Screen, Subtitle, Tag } from '../../../ui/components';
 import { formatDate } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 const TYPES = [{ value: '', label: 'Tous' }, { value: 'individuel', label: 'Individuels' }, { value: 'professionnel', label: 'Professionnels' }, { value: 'entreprise', label: 'Entreprises' }] as const;
 
 /** Clients de CACAO PROFIT : informations commerciales uniquement. */

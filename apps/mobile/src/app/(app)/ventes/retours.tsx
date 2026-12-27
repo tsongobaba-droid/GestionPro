@@ -8,6 +8,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Muted, Screen, Subtitle, Tag } from '../../../ui/components';
 import { formatAmount, formatDate, formatKg, parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Retours clients (Prompt 7 §8) : contrôle puis décision ; jamais de remise en stock automatique. */
 export default function ReturnsScreen() {
   const { companyId, can } = useActiveCompany();

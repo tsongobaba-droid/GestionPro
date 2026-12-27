@@ -9,6 +9,8 @@ import {
 import { Banner, Button, Card, Screen, Subtitle, Tag } from '../../../ui/components';
 import { colors } from '../../../ui/theme';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 type Sc = { name: string; wet: string; moisture: string; price: string; costs: string; sale: string };
 const empty = (name: string): Sc => ({ name, wet: '', moisture: '', price: '', costs: '', sale: '' });
 

@@ -10,6 +10,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, Muted, Screen, Title, Toggle } from '../../../ui/components';
 import { parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /**
  * Nouvelle recette ou dépense (Prompt 8 §5–§6), même hors connexion. Les catégories gérées par un autre écran
  * (achats de cacao, paiements de ventes, emprunts) ne sont pas proposées : elles seraient comptées deux fois.

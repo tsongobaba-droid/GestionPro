@@ -6,6 +6,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Field, Muted, OnlineOnly, Screen, Title } from '../../../ui/components';
 import { parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Seuils des alertes de stock (Prompt 6 §12). */
 export default function StockSettingsScreen() {
   const { companyId } = useActiveCompany();

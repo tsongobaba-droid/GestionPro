@@ -1,21 +1,42 @@
 import { dec, theoreticalYield, weightedAverageMoisture, lotIsOpen } from '@cacao/core';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useActiveCompany } from '../../../auth/session-context';
 import { CancelEntry, entryTag, lotLabel, lotMoisture, pct } from '../../../drying/components';
-import { addMeasure, getLot, listAllocations, listEntries } from '../../../drying/store';
+import { addMeasure, getLot, listAllocations, listEntries, listLots } from '../../../drying/store';
 import { useLocal } from '../../../purchases/refs';
 import { useSync } from '../../../sync/sync-context';
-import { Banner, Button, Card, Choice, Field, ListItem, Loading, Muted, Screen, Stat, StatRow, Subtitle, Tag, Title } from '../../../ui/components';
+import { Banner, Button, Card, Choice, Empty, Field, ListItem, Loading, Muted, Screen, Stat, StatRow, Subtitle, Tag, Title } from '../../../ui/components';
 import { formatDateTime, formatKg, parseAmount } from '../../../ui/format';
+
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
 
 const STAGES = [{ value: 'initial', label: 'Avant séchage' }, { value: 'intermediate', label: 'Pendant' }, { value: 'final', label: 'Après séchage' }] as const;
 
 /** Mesures d'humidité individuelles et collectives, moyenne pondérée, rendement théorique (Prompt 5 §5-7). */
 export default function MoistureScreen() {
-  const { lot: lotId } = useLocalSearchParams<{ lot: string }>();
+  const { lot } = useLocalSearchParams<{ lot?: string }>();
+  return lot ? <Moisture lotId={lot} /> : <PickLot />;
+}
+
+/** Choix du lot à mesurer, parmi les lots encore en cours. */
+function PickLot() {
+  const { companyId } = useActiveCompany();
+  const lots = useLocal((d) => listLots(d, companyId), [], [companyId]).filter((l) => lotIsOpen(l.status));
+  return (
+    <Screen>
+      <Card>
+        <Subtitle>Quel lot mesurez-vous ?</Subtitle>
+        {lots.map((l) => <ListItem key={l.id} icon="sun" title={l.number ?? 'Lot pas encore envoyé'} subtitle={formatKg(l.initial_kg)} onPress={() => router.setParams({ lot: l.id })} />)}
+        {lots.length === 0 ? <Empty icon="sun" title="Aucun lot en séchage" text="Créez d’abord un lot avec le cacao à sécher." action="Créer un lot" onAction={() => router.replace('/sechage/nouveau')} /> : null}
+      </Card>
+    </Screen>
+  );
+}
+
+function Moisture({ lotId }: { lotId: string }) {
   const db = useSQLiteContext();
   const { companyId, userId, deviceId, can } = useActiveCompany();
   const { notifyChange } = useSync();

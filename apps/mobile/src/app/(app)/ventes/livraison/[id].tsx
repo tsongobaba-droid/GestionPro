@@ -12,6 +12,8 @@ import { useSync } from '../../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Muted, Screen, Subtitle, Tag, Title } from '../../../../ui/components';
 import { formatAmount, formatDateTime, formatKg, parseAmount } from '../../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../../ui/error-screen';
+
 /** Livraison (Prompt 7 §5) : étapes, réception partielle ou litige avec motif, bon de livraison. */
 export default function DeliveryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

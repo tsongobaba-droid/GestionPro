@@ -2,12 +2,14 @@ import { assessRisk, dec, recommend, simulatePurchase, type PurchaseSimulation }
 import { useState } from 'react';
 import { useActiveCompany } from '../../../auth/session-context';
 import {
-  amount, Availability, Chips, ContextInfo, CURRENCIES, Explain, kgs, NumField, pcts, RecommendationsCard, RiskCard, Row, THEORETICAL_NOTE, toNum,
-  unitPrice, useForm, useIntelContext, useSaveSimulation, type Cur,
+  amount, Availability, Chips, ContextInfo, CURRENCIES, Explain, kgs, NumField, pcts, RecommendationsCard, ResultBlock, RiskCard, Row, THEORETICAL_NOTE, toNum,
+  unitPrice, useForm, useIntelContext, useSaveSimulation, Verdict, type Cur,
 } from '../../../intelligence/components';
 import { useLocal, useRefs } from '../../../purchases/refs';
 import { listSuppliers } from '../../../purchases/store';
 import { Banner, Button, Card, Choice, Field, Screen, Subtitle, Toggle } from '../../../ui/components';
+
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
 
 /** Calculateur de rentabilité avant achat (Prompt 11 §1, §4, §14) — fonctionne hors connexion. */
 export default function ProfitabilityCalculator() {
@@ -84,23 +86,28 @@ export default function ProfitabilityCalculator() {
       {!sim && !error ? <Banner kind="info">Saisissez la quantité, l’humidité, l’humidité cible et le prix pour voir le résultat.</Banner> : null}
       {sim ? (
         <>
-          <Card>
-            <Subtitle>Résultat</Subtitle>
-            <Row label="Montant d’achat" value={amount(sim.purchaseAmount, currency)} />
-            <Row label="Poids sec théorique" value={kgs(sim.theoreticalDryKg)} />
-            <Row label="Perte théorique" value={kgs(sim.theoreticalLossKg)} />
-            {sim.yieldSource === 'corrected' ? <Row label="Poids sec estimé (corrigé par l’historique)" value={kgs(sim.dryKgUsed)} strong /> : null}
-            <Row label="Rendement utilisé" value={`${pcts(sim.yieldPct)} (${sim.yieldSource === 'corrected' ? 'corrigé' : 'théorique'})`} />
-            <Row label="Frais" value={amount(sim.otherCosts, currency)} />
+          <Verdict label={sim.profit === null ? 'Coût de revient estimé du kg sec' : dec(sim.profit).lt(0) ? 'Perte estimée' : 'Bénéfice estimé'}
+                   value={sim.profit === null ? unitPrice(sim.costPerDryKg, currency) : amount(sim.profit, currency)} good={sim.profit === null ? null : dec(sim.profit).gte(0)}
+                   detail={sim.profit === null ? 'Indiquez le prix de vente prévu pour connaître le bénéfice.' : sim.maxPrice ? `Prix d’achat maximum conseillé : ${unitPrice(sim.maxPrice, currency)}` : null} />
+          <ResultBlock nature="theoretical">
+            <Row label="Poids sec" value={kgs(sim.theoreticalDryKg)} strong />
+            <Row label="Perte de poids" value={kgs(sim.theoreticalLossKg)} />
+            <Explain>Poids sec = poids humide × (100 − humidité mesurée) ÷ (100 − humidité cible).</Explain>
+          </ResultBlock>
+          <ResultBlock nature="estimated">
+            <Row label={sim.yieldSource === 'corrected' ? 'Poids sec, corrigé par vos séchages' : 'Poids sec utilisé (théorique)'} value={kgs(sim.dryKgUsed)} strong />
+            <Row label="Rendement" value={pcts(sim.yieldPct)} />
+            <Row label="Achat du cacao" value={amount(sim.purchaseAmount, currency)} />
+            <Row label="Transport, séchage et autres frais" value={amount(sim.otherCosts, currency)} />
             <Row label="Coût total" value={amount(sim.totalCost, currency)} strong />
             <Row label="Coût de revient du kg sec" value={unitPrice(sim.costPerDryKg, currency)} strong />
-            <Row label="Chiffre d’affaires prévu" value={amount(sim.revenue, currency)} />
-            <Row label="Marge prévue (CA − achat)" value={amount(sim.margin, currency)} />
-            <Row label="Bénéfice prévu (CA − coût total)" value={`${amount(sim.profit, currency)}${sim.profitPct ? ` (${pcts(sim.profitPct)})` : ''}`} strong />
-            <Row label="Prix d’achat maximal conseillé" value={unitPrice(sim.maxPrice, currency)} strong />
-            {sim.missing.map((x) => <Explain key={x}>⚠️ {x}</Explain>)}
-            <Explain>Poids sec = poids humide × (100 − humidité mesurée) ÷ (100 − humidité cible). {THEORETICAL_NOTE}</Explain>
-          </Card>
+            <Row label="Recette prévue" value={amount(sim.revenue, currency)} />
+            <Row label="Bénéfice prévu" value={`${amount(sim.profit, currency)}${sim.profitPct ? ` (${pcts(sim.profitPct)})` : ''}`} strong />
+            <Row label="Prix d’achat maximum conseillé" value={unitPrice(sim.maxPrice, currency)} strong />
+            {sim.missing.map((x) => <Banner key={x} kind="warning">{x}</Banner>)}
+            <Explain>{THEORETICAL_NOTE}</Explain>
+          </ResultBlock>
+          <Explain>Résultat réel : il apparaîtra dans l’historique des simulations, une fois le lot séché, pesé et vendu.</Explain>
           {risk ? <RiskCard risk={risk} /> : null}
           <RecommendationsCard recs={recs} />
           <Card>

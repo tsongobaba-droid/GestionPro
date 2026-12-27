@@ -13,6 +13,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Muted, Screen, Tag, Title } from '../../../ui/components';
 import { colors, spacing } from '../../../ui/theme';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 const SNOOZE = [{ label: '1 heure', hours: 1 }, { label: 'Ce soir (4 h)', hours: 4 }, { label: 'Demain', hours: 24 }, { label: '1 semaine', hours: 168 }];
 const later = (hours: number) => new Date(Date.now() + hours * 3_600_000).toISOString();
 const MESSAGES: Record<NotificationAction, string> = {

@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { useActiveCompany } from '../../../auth/session-context';
 import { label, syncTag, useLocal, useRefs } from '../../../purchases/refs';
 import { listSuppliers } from '../../../purchases/store';
-import { Button, Card, Field, ListItem, Muted, Screen, Tag, Title } from '../../../ui/components';
+import { Button, Card, Empty, Field, ListItem, Paged, Screen, Tag, Title } from '../../../ui/components';
+
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
 
 /** Liste des fournisseurs (Prompt 4 §2) — disponible hors connexion. Recherche : nom, téléphone, code, zone. */
 export default function SuppliersScreen() {
@@ -25,7 +27,7 @@ export default function SuppliersScreen() {
         <Field label="Rechercher" value={q} onChangeText={setQ} placeholder="Nom, téléphone, code ou zone" />
         <Button label={showInactive ? 'Masquer les inactifs' : 'Afficher aussi les inactifs'} variant="link"
                 onPress={() => setShowInactive((v) => !v)} />
-        {list.map((x) => {
+        <Paged items={list} empty={<Empty icon="users" title="Aucun fournisseur" text="Synchronisez ou ajoutez-en un." />} render={(x) => {
           const st = syncTag(x);
           return (
             <ListItem key={x.id} title={`${x.name}${x.code ? ` · ${x.code}` : ''}`}
@@ -34,8 +36,7 @@ export default function SuppliersScreen() {
                         : x.status !== 'active' ? <Tag label="Inactif" tone="neutral" /> : undefined}
                       onPress={() => router.push({ pathname: '/fournisseurs/[id]', params: { id: x.id } })} />
           );
-        })}
-        {list.length === 0 ? <Muted>Aucun fournisseur. Synchronisez ou ajoutez-en un.</Muted> : null}
+        }} />
       </Card>
     </Screen>
   );

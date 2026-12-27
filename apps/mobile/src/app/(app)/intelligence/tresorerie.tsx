@@ -6,6 +6,8 @@ import type { CapacityData } from '../../../intelligence/store';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, Loading, OnlineOnly, Screen, Stat, StatRow, Subtitle } from '../../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 const SAFETY = [{ value: '0', label: 'Aucune réserve' }, { value: '10', label: 'Réserve 10 %' }, { value: '20', label: 'Réserve 20 %' }] as const;
 
 /** Trésorerie et capacité d'achat (Prompt 11 §11) : les créances ne sont jamais comptées comme de l'argent disponible. */

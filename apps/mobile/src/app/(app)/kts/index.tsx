@@ -8,6 +8,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, Muted, Screen, Stat, StatRow, Subtitle, Tile, TileGrid } from '../../../ui/components';
 import { formatAmount, formatDate } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 type Preset = 'month' | 'prev' | 'year' | 'all';
 const PRESETS: { value: Preset; label: string }[] = [
   { value: 'month', label: 'Ce mois' }, { value: 'prev', label: 'Mois dernier' }, { value: 'year', label: 'Cette année' }, { value: 'all', label: 'Depuis le début' },

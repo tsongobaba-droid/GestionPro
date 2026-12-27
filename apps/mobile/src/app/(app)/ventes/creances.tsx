@@ -9,6 +9,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Muted, Screen, Stat, StatRow, Subtitle, Tag } from '../../../ui/components';
 import { formatAmount, formatDate } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Créances clients (Prompt 7 §7) : statut, ancienneté, relances, litiges. */
 export default function ReceivablesScreen() {
   const { companyId, can } = useActiveCompany();

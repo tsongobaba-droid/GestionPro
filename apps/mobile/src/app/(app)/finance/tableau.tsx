@@ -8,6 +8,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, Muted, OnlineOnly, Screen, Stat, StatRow, Subtitle, Title } from '../../../ui/components';
 import { formatAmount, formatDate } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface Amt { currency: string; amount: string }
 interface Dash {
   from: string; to: string;

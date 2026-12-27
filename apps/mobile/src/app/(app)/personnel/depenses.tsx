@@ -9,6 +9,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, Muted, OnlineOnly, Screen, Subtitle, Tag, Title } from '../../../ui/components';
 import { formatAmount, formatDate } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface Row {
   id: string; number: string; entry_date: string; amount: string; currency: string; buyer_id: string; zone_id: string | null; notes: string | null;
   attachment: string | null; status: 'pending' | 'validated' | 'rejected' | 'cancelled'; over_budget: boolean; cancel_reason: string | null;

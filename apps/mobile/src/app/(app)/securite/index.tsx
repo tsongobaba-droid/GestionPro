@@ -16,6 +16,8 @@ import { Banner, Button, Card, Field, ListItem, Muted, OnlineOnly, Screen, Subti
 import { formatDateTime } from '../../../ui/format';
 import { colors } from '../../../ui/theme';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Sécurité de mon compte : verrouillage, double vérification, mot de passe, appareils (Prompt 14 §3, §7). */
 export default function SecurityScreen() {
   const { companyId, can, policy } = useActiveCompany();
@@ -185,7 +187,7 @@ function Devices({ companyId, manage }: { companyId: string; manage: boolean }) 
   const [reason, setReason] = useState('');
   return (
     <Card>
-      <Subtitle>📱 {manage ? 'Appareils de l’équipe' : 'Mes appareils'}</Subtitle>
+      <Subtitle>{manage ? '📱 Appareils de l’équipe' : '📱 Mes appareils'}</Subtitle>
       <Muted>Téléphone perdu ou volé ? Révoquez-le : il ne peut plus ni lire ni envoyer de données. Changez aussi le mot de passe.</Muted>
       {list.error ? <Banner kind="error">{list.error}</Banner> : null}
       {act.banner}

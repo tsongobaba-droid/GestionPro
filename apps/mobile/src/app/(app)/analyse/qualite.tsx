@@ -5,6 +5,8 @@ import type { QualityCheck } from '../../../analytics/types';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, ListItem, Loading, Muted, OnlineOnly, Screen, Subtitle, Tag } from '../../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Fiabilité des données (Prompt 10 §15) : contrôles de cohérence et statuts des chiffres. */
 export default function DataQualityScreen() {
   const { companyId } = useActiveCompany();

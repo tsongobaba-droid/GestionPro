@@ -64,7 +64,7 @@ export function syncTag(row: { sync_state: SyncState; op_status: OpStatus; serve
   if (row.sync_state === 'synced' || row.op_status === 'synced') return null;
   if (row.op_status === 'rejected') return { label: `Refusé par le serveur${row.server_message ? ` : ${row.server_message}` : ''}`, tone: 'danger' };
   if (row.op_status === 'conflict') return { label: `En conflit${row.server_message ? ` : ${row.server_message}` : ''}`, tone: 'danger' };
-  return { label: 'Non synchronisé', tone: 'warning' };
+  return { label: 'Pas encore envoyé', tone: 'warning' };
 }
 
 export const today = () => new Date().toISOString().slice(0, 10);

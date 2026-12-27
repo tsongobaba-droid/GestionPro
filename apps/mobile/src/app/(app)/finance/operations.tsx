@@ -10,6 +10,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Muted, Screen, Subtitle, Tag, Title } from '../../../ui/components';
 import { formatAmount, formatDate } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Recettes et dépenses : liste, paiement (même partiel), validation des grosses dépenses, annulation motivée (Prompt 8 §5–§6). */
 export default function EntriesScreen() {
   const db = useSQLiteContext();
@@ -69,7 +71,7 @@ export default function EntriesScreen() {
         {(e.status === 'validated' || e.status === 'pending') && can('finance.update') && isOnline ? (
           <>
             <Field label="Motif d’annulation" value={reason} onChangeText={setReason} />
-            <Button label="Annuler l’opération" variant="secondary" onPress={() => void online('cancel_finance_entry', { p_entry: e.id, p_reason: reason }, 'Opération annulée (tracée).')} />
+            <Button label="Annuler l’opération" confirm="Annuler cette opération ? Le solde de la caisse sera corrigé. L’historique est conservé." variant="secondary" onPress={() => void online('cancel_finance_entry', { p_entry: e.id, p_reason: reason }, 'Opération annulée (tracée).')} />
             <Muted>Une opération payée doit d’abord voir ses paiements annulés (détail du compte). Rien n’est supprimé : tout reste dans l’historique.</Muted>
           </>
         ) : null}

@@ -10,6 +10,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, Muted, Screen, Title } from '../../../ui/components';
 import { parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Déclarer une dépense d'acheteur (hors connexion). Elle reste « en attente » jusqu'à la validation d'un responsable. */
 export default function BuyerExpenseForm() {
   const params = useLocalSearchParams<{ buyer?: string }>();

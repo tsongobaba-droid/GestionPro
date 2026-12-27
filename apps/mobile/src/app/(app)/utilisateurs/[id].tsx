@@ -13,6 +13,8 @@ import {
 } from '../../../ui/components';
 import { formatDate, formatDateTime } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface Assignment { id: string; is_primary: boolean; assigned_at: string; status: string; ended_at: string | null; target: string; extra: string | null }
 
 /** Fiche d'un utilisateur : informations, rôle, statut, accès, permissions, zones, dépôts. */

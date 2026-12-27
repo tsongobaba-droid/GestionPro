@@ -9,6 +9,8 @@ import { useSync } from '../../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, Muted, Screen, Subtitle, Title } from '../../../../ui/components';
 import { formatKg, parseAmount } from '../../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../../ui/error-screen';
+
 const COUNTED: StockState[] = ['wet', 'drying', 'dry'];
 
 /** Comptage physique d'un dépôt (Prompt 6 §5). Le stock théorique est recalculé par le serveur à l'heure du comptage. */

@@ -5,6 +5,9 @@ import type { ProfitData } from '../../../analytics/types';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, ListItem, Loading, Muted, OnlineOnly, Screen, Subtitle, Tag } from '../../../ui/components';
 import { formatAmount, formatKg } from '../../../ui/format';
+import { colors } from '../../../ui/theme';
+
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
 
 const VIEW = [{ value: 'lot', label: 'Par lot' }, { value: 'zone', label: 'Par zone' }, { value: 'depot', label: 'Par dépôt' }, { value: 'purchase', label: 'Par achat' }] as const;
 const KIND = { real: { label: 'Réelle', tone: 'success' }, estimated: { label: 'Estimée', tone: 'info' }, unavailable: { label: 'Non disponible', tone: 'neutral' } } as const;
@@ -60,7 +63,7 @@ export default function ProfitabilityScreen() {
             ) : null}
             {view === 'zone' || view === 'depot' ? (
               <>
-                <BarChart color="#2E7D32" bars={(view === 'zone' ? x.by_zone : x.by_depot).map((g) => ({ label: g.name, value: num(g.margin), display: money(g.margin, c) }))} />
+                <BarChart color={colors.green} bars={(view === 'zone' ? x.by_zone : x.by_depot).map((g) => ({ label: g.name, value: num(g.margin), display: money(g.margin, c) }))} />
                 {(view === 'zone' ? x.by_zone : x.by_depot).map((g, i) => (
                   <Muted key={i}>{g.name} : {g.lots} lot(s), {formatKg(g.final_kg)} secs, coût {perKg(g.cost_per_kg, c)}, vendu {formatKg(g.sold_kg)} pour {money(g.revenue, c)}</Muted>
                 ))}

@@ -7,6 +7,8 @@ import { shareCsv, sharePdf } from '../../../sales/documents';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Muted, OnlineOnly, Screen, Subtitle } from '../../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 const REPORTS = [
   { value: 'forecast_profitability', label: 'Rentabilité prévisionnelle' }, { value: 'zones', label: 'Analyse des zones' },
   { value: 'suppliers', label: 'Analyse des fournisseurs' }, { value: 'yield_history', label: 'Historique des rendements' },

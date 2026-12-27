@@ -10,6 +10,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, Loading, Muted, Screen, Title } from '../../../ui/components';
 import { formatKg, parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Poids final réel (Prompt 5 §9) : perte, taux de perte et rendement réels calculés automatiquement. */
 export default function FinalWeightScreen() {
   const { lot: lotId } = useLocalSearchParams<{ lot: string }>();

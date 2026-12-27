@@ -10,6 +10,8 @@ import { useSync } from '../../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, Muted, Screen, Title, Toggle } from '../../../../ui/components';
 import { parseAmount } from '../../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../../ui/error-screen';
+
 /** Nouvelle commande client (Prompt 7 §4), possible hors connexion. */
 export default function NewOrderScreen() {
   const params = useLocalSearchParams<{ customer?: string }>();

@@ -5,6 +5,8 @@ import { PendingSalesList, saleRemaining, salesLabel, useSalesData } from '../..
 import { Card, Choice, ListItem, Muted, Screen, Subtitle, Tag } from '../../../ui/components';
 import { formatDate, formatKg } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Suivi des livraisons (Prompt 7 §5) : en cours, en retard, ventes encore à livrer. */
 export default function DeliveriesScreen() {
   const { companyId } = useActiveCompany();

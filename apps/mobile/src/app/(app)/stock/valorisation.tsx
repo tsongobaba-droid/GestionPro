@@ -4,6 +4,8 @@ import { CacheAge, sumLevels, useStockData } from '../../../stock/components';
 import { Banner, Card, ListItem, Muted, Screen, Stat, StatRow, Subtitle, Title } from '../../../ui/components';
 import { formatAmount, formatKg } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 const STAGES = [
   { key: 'wet', label: 'Cacao humide', levels: ['wet'] as const },
   { key: 'wet', label: 'En séchage (coût d’achat)', levels: ['drying'] as const },

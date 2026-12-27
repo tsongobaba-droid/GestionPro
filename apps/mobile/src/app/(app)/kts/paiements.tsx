@@ -11,6 +11,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Field, Muted, Screen, Subtitle, Tag, Toggle } from '../../../ui/components';
 import { formatAmount, formatDate, formatDateTime } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 type StatusFilter = BillingPaymentStatus | '';
 const STATUS: { value: StatusFilter; label: string }[] = [
   { value: 'pending', label: 'À vérifier' }, { value: 'confirmed', label: 'Confirmés' }, { value: 'rejected', label: 'Refusés' },

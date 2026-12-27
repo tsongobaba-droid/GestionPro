@@ -3,8 +3,10 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useActiveCompany } from '../../../auth/session-context';
 import { CacheAge, PendingList, stockLabel, useStockData } from '../../../stock/components';
-import { Card, Choice, ListItem, Muted, Screen, Subtitle } from '../../../ui/components';
+import { Card, Choice, Empty, ListItem, Muted, Paged, Screen, Subtitle } from '../../../ui/components';
 import { formatDateTime, formatKg } from '../../../ui/format';
+
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
 
 /** Journal des mouvements (Prompt 6 §3) : la source de vérité du stock, jamais modifiée. */
 export default function MovementsScreen() {
@@ -35,11 +37,10 @@ export default function MovementsScreen() {
       ) : null}
       <Card>
         <Subtitle>Mouvements ({shown.length})</Subtitle>
-        {shown.map((m) => (
+        <Paged items={shown} empty={<Empty icon="arrow-left-right" title="Aucun mouvement pour ces filtres" text="les 400 plus récents sont gardés sur le téléphone." />} render={(m) => (
           <ListItem key={m.id} title={`${Number(m.quantity_kg) > 0 ? '+' : ''}${formatKg(m.quantity_kg)} · ${stockLabel.state(m.state)} · ${depotName(m.depot_id)}`}
                     subtitle={`${stockLabel.kind(m.kind)} · ${formatDateTime(m.moved_at)}${m.reference ? ` · ${m.reference}` : ''}${m.reason ? ` · ${m.reason}` : ''}${m.notes ? ` · ${m.notes}` : ''}`} />
-        ))}
-        {shown.length === 0 ? <Muted>Aucun mouvement pour ces filtres (les 400 plus récents sont gardés sur le téléphone).</Muted> : null}
+        )} />
       </Card>
     </Screen>
   );

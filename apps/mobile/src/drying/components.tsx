@@ -30,13 +30,13 @@ export const pct = (v: string | null | undefined) => (v === null || v === undefi
 /** État de synchronisation d'un lot (jamais présenté comme confirmé tant que des envois sont en attente). */
 export function lotSyncTag(lot: LotRow): { label: string; tone: 'warning' | 'danger' } | null {
   if (lot.rejected_message) return { label: `Refusé par le serveur : ${lot.rejected_message}`, tone: 'danger' };
-  if (lot.sync_state === 'local' || lot.pending_ops > 0) return { label: 'Non synchronisé', tone: 'warning' };
+  if (lot.sync_state === 'local' || lot.pending_ops > 0) return { label: 'Pas encore envoyé', tone: 'warning' };
   return null;
 }
 
 export function entryTag(e: EntryRow): { label: string; tone: 'warning' | 'danger' } | null {
   if (e.op_status === 'rejected' || e.op_status === 'conflict') return { label: `Refusé : ${e.server_message ?? ''}`, tone: 'danger' };
-  if (e.sync_state === 'local' && e.op_status !== 'synced') return { label: 'Non synchronisé', tone: 'warning' };
+  if (e.sync_state === 'local' && e.op_status !== 'synced') return { label: 'Pas encore envoyé', tone: 'warning' };
   return null;
 }
 

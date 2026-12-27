@@ -6,6 +6,8 @@ import { useRefs } from '../../../purchases/refs';
 import { STATUS_TONE, staffLabel, useEmployees } from '../../../staff/components';
 import { Button, Card, Choice, Field, ListItem, Muted, Screen, Tag, Title } from '../../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Liste du personnel : filtre par fonction, statut et recherche. */
 export default function EmployeesScreen() {
   const { companyId, can } = useActiveCompany();

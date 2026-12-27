@@ -5,6 +5,8 @@ import { CacheAge, PendingList, stockLabel, TRANSFER_TONE, useStockData } from '
 import { Button, Card, Choice, ListItem, Muted, Screen, Subtitle, Tag } from '../../../../ui/components';
 import { formatDateTime, formatKg } from '../../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../../ui/error-screen';
+
 /** Suivi des transferts entre dépôts (Prompt 6 §6). */
 export default function TransfersScreen() {
   const { companyId, can } = useActiveCompany();

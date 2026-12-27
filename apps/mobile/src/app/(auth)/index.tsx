@@ -1,14 +1,14 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
-import { Text } from 'react-native';
+import { View } from 'react-native';
 import { addFailure, loginEmailFromIdentifier, loginWaitSeconds, NO_ATTEMPTS } from '@cacao/core';
 import { authErrorMessage } from '../../auth/validation';
 import { t } from '../../i18n';
 import { supabase } from '../../lib/supabase';
 import { KEYS, kvGet, kvPut, readAttempts } from '../../security/local';
 import { Banner, Button, Card, Field, Muted, Screen, Title } from '../../ui/components';
-import { colors } from '../../ui/theme';
+import { Wordmark } from '../../ui/logo';
 
 const nowDate = () => new Date();
 
@@ -63,9 +63,11 @@ export default function SignInScreen() {
   }
 
   return (
-    <Screen>
-      <Text style={{ fontSize: 28, fontWeight: '800', color: colors.cacao, marginTop: 16 }}>{tr.appName}</Text>
-      <Muted>{tr.tagline}</Muted>
+    <Screen noHeader>
+      <View style={{ alignItems: 'center', gap: 6, paddingVertical: 20 }}>
+        <Wordmark size={68} signature />
+        <Muted>{tr.tagline}</Muted>
+      </View>
       <Card>
         <Title>{tr.auth.signInTitle}</Title>
         {notice && !error ? <Banner kind="warning">{notice}</Banner> : null}

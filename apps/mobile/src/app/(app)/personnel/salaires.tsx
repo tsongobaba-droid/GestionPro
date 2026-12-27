@@ -10,6 +10,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, Muted, OnlineOnly, Screen, Subtitle, Tag, Title } from '../../../ui/components';
 import { formatAmount, formatDate, parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface Slip {
   id: string; number: string; employee_id: string; period_start: string; period_end: string; base_salary: string; bonuses: string; commissions: string;
   deductions: string; salary_advances: string; net_amount: string; currency: string; status: 'draft' | 'validated' | 'cancelled'; entry_id: string | null;
@@ -80,7 +82,7 @@ export default function PayrollScreen() {
           {s.entry ? <Muted>Payé {formatAmount(s.entry.paid_amount, s.currency)} · reste {formatAmount(s.entry.balance, s.currency)}</Muted> : null}
           {s.status === 'draft' ? <Button label="Valider (crée la dépense « salaires »)" onPress={() => void run(() => rpc('validate_payslip', { p_id: s.id }), 'Fiche validée : le salaire est une dette à payer dans Finance.')} /> : null}
           {s.status === 'validated' && s.entry && Number(s.entry.balance) > 0 ? <Button label="Payer dans Finance" variant="secondary" onPress={() => router.push('/finance/operations')} /> : null}
-          <Button label="Annuler la fiche" variant="link" onPress={() => void run(() => rpc('cancel_payslip', { p_id: s.id, p_reason: reason.trim() || null }), 'Fiche annulée.')} />
+          <Button label="Annuler la fiche" confirm="Annuler cette fiche de paie ?" variant="link" onPress={() => void run(() => rpc('cancel_payslip', { p_id: s.id, p_reason: reason.trim() || null }), 'Fiche annulée.')} />
         </Card>
       ))}
       <Muted>Outil simplifié de suivi des rémunérations, sans calcul réglementaire des cotisations.</Muted>

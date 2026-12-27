@@ -4,6 +4,8 @@ import { useActiveCompany } from '../../../auth/session-context';
 import { amount, Availability, Chips, CURRENCIES, Explain, kgs, NumField, Row, toNum, unitPrice, useForm, useSaveSimulation, type Cur } from '../../../intelligence/components';
 import { Banner, Button, Card, Screen, Subtitle } from '../../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Seuil de rentabilité (Prompt 11 §10) — coûts fixes / variables, hypothèses expliquées, hors connexion. */
 export default function BreakEvenScreen() {
   const { active } = useActiveCompany();

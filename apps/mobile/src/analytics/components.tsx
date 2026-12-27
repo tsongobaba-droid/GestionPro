@@ -6,9 +6,9 @@ import { rpc } from '../lib/api';
 import { useRemote } from '../lib/use-remote';
 import { useRefs } from '../purchases/refs';
 import { supabase } from '../lib/supabase';
-import { Banner, Button, Card, Field, Muted, Subtitle, Tag } from '../ui/components';
+import { Banner, Button, Card, Choice, Field, Muted, Subtitle, Tag } from '../ui/components';
 import { formatAmount, formatDate, formatKg } from '../ui/format';
-import { colors, radius, spacing } from '../ui/theme';
+import { colors, spacing } from '../ui/theme';
 
 /**
  * Tableau de bord général et analyses (Prompt 10) : filtres communs, petits graphiques adaptés au
@@ -44,20 +44,9 @@ export function useFilters(initial: PeriodPreset = 'this_month') {
   return { f, set, params };
 }
 
+/** Filtres rapides : même apparence que tous les choix de l'application. */
 export function Chips<T extends string>(props: { options: readonly { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
-  return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginBottom: spacing.sm }}>
-      {props.options.map((o) => {
-        const on = o.value === props.value;
-        return (
-          <Pressable key={o.value} accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={() => props.onChange(o.value)}
-            style={{ paddingVertical: 6, paddingHorizontal: 10, borderRadius: radius.lg, borderWidth: 1, borderColor: on ? colors.cacao : colors.border, backgroundColor: on ? colors.cacao : colors.white }}>
-            <Text style={{ color: on ? colors.white : colors.text, fontWeight: '600', fontSize: 13 }}>{o.label}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
+  return <Choice {...props} />;
 }
 
 export function FilterCard(props: { filters: ReturnType<typeof useFilters>; depot?: boolean; zone?: boolean; currency?: boolean; period?: boolean; extra?: ReactNode }) {

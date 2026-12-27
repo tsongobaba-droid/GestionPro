@@ -8,12 +8,11 @@
     "scheme": "cacaoprofit",
     "userInterfaceStyle": "light",
     "ios": {
-      "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.kingtech.cacaoprofit"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#F5EFE6",
+        "backgroundColor": "#5D3A24",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -30,9 +29,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#4E342E",
+          "backgroundColor": "#5D3A24",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 160
         }
       ],
       ["expo-sqlite", { "useSQLCipher": true }],

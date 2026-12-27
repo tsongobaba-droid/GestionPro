@@ -9,6 +9,8 @@ import { useSync } from '../../../sync/sync-context';
 import { useRoles } from '../../../team/types';
 import { Banner, Button, Card, Field, Loading, Muted, OnlineOnly, Screen, Subtitle, Title, Toggle } from '../../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Création / modification d'un rôle et de ses permissions. */
 export default function RoleEditScreen() {
   const tr = t();

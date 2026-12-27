@@ -13,6 +13,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Loading, Muted, Screen, Stat, StatRow, Subtitle, Tag, Title } from '../../../ui/components';
 import { formatAmount, formatDate, formatKg, formatPrice, parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface ServerCost { currency: CurrencyCode; purchase_cost: string; other_costs: string; total: string; per_dry_kg: string | null }
 
 /** Coûts du lot et coût du kilogramme sec (Prompt 5 §12), sans double comptabilisation. */

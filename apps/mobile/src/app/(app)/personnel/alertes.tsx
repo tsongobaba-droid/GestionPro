@@ -6,6 +6,8 @@ import type { StaffAlert } from '../../../staff/store';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, ListItem, Muted, OnlineOnly, Screen, Tag, Title } from '../../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 const KIND: Record<string, string> = {
   budget_overrun: 'Budget', price_above_max: 'Prix', funds_unjustified: 'Fonds à justifier', advance_open: 'Avance', unusual_expense: 'Dépense',
   undelivered: 'Livraison', quantity_gap: 'Écart de quantité', report_late: 'Rapport', unusual_activity: 'Activité', inactive_buyer: 'Inactivité',

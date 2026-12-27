@@ -5,6 +5,8 @@ import { useRpc } from '../../billing/components';
 import { t } from '../../i18n';
 import { Muted, Screen, Tile, TileGrid } from '../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../ui/error-screen';
+
 /** Écran « Gestion » : réglages de l'entreprise et de l'équipe, regroupés pour alléger l'accueil. */
 export default function GestionScreen() {
   const tr = t();

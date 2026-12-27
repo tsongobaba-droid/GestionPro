@@ -8,6 +8,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Muted, OnlineOnly, Screen, Subtitle } from '../../../ui/components';
 import { formatAmount, formatDate, parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Prix de vente de référence (Prompt 7 §2) : indicatif, habituel, exceptionnel, négocié. */
 export default function SalePricesScreen() {
   const { companyId, can } = useActiveCompany();

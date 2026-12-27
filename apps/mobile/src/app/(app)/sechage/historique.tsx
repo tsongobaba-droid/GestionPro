@@ -10,6 +10,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, Choice, ListItem, Loading, Muted, OnlineOnly, Screen, Stat, StatRow, Subtitle, Title } from '../../../ui/components';
 import { formatDate, formatKg } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface Group { dim: string; key: string; lots: number; initial_kg: string; final_kg: string; loss_pct: string | null; theoretical_loss_pct: string | null }
 interface History {
   lots: number; initial_kg: string; final_kg: string; loss_pct: string | null; theoretical_loss_pct: string | null; groups: Group[];

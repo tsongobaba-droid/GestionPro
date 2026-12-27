@@ -5,6 +5,8 @@ import type { AnalyticsAlert } from '../../../analytics/types';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, ListItem, Loading, Muted, OnlineOnly, Screen, Tag } from '../../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 const SCREEN: Record<string, string> = { purchases: '/analyse/achats', drying: '/analyse/sechage', stock: '/analyse/stocks', sales: '/analyse/ventes',
   finance: '/analyse/finance', profit: '/analyse/rentabilite', buyers: '/analyse/acheteurs' };
 

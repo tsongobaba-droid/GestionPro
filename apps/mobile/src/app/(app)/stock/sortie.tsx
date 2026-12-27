@@ -9,6 +9,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, Muted, Screen, Stat, StatRow, Title } from '../../../ui/components';
 import { formatKg, parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /**
  * Sortie de stock (vente, transport, perte) et ajustement autorisé (Prompt 6 §3, §9).
  * Le téléphone prévient si la quantité dépasse le disponible ; le serveur bloque toujours.
@@ -73,7 +75,7 @@ export default function ExitScreen() {
         <Choice value={f.state} onChange={(v) => setF({ ...f, state: v })} options={[{ value: 'dry', label: 'Cacao sec' }, { value: 'wet', label: 'Cacao humide' }]} />
         <StatRow>
           <Stat label="Stock validé" value={formatKg(lv?.[f.state] ?? '0')} />
-          <Stat label="Disponible (réservations et envois en attente déduits)" value={formatKg(reservedFree)} tone={Number(reservedFree) > 0 ? 'success' : 'warning'} />
+          <Stat label="Disponible, réservations déduites" value={formatKg(reservedFree)} tone={Number(reservedFree) > 0 ? 'success' : 'warning'} />
         </StatRow>
         {adjust ? (
           <>

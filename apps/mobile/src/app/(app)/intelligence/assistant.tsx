@@ -7,6 +7,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Field, OnlineOnly, Screen, Subtitle } from '../../../ui/components';
 import { colors } from '../../../ui/theme';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface Answer { intent: string; currency: string; facts: string[]; estimates: string[]; recommendations: string[]; missing: string[]; note: string }
 const EXAMPLES = ['Quel est mon rendement de séchage ?', 'Quelle zone est la plus rentable ?', 'Quels fournisseurs sont les plus fiables ?',
   'Combien puis-je acheter avec ma trésorerie ?', 'Quel prix maximum payer ?', 'Quel prix de vente viser ?'];

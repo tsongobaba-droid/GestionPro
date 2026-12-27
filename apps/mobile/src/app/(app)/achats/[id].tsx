@@ -26,6 +26,8 @@ import { formatAmount, formatDateTime, formatKg, formatPrice, parseAmount } from
 import type { BudgetRow } from '../index';
 import { CommentsCard } from '../../../notifications/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Détail d'un achat : montants, paiements, avances, reçu, justificatifs, corrections. */
 export default function PurchaseScreen() {
   const tr = t();
@@ -109,7 +111,7 @@ export default function PurchaseScreen() {
         <Title>Achat {p.number ?? 'provisoire'}</Title>
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
           {st ? <Tag label={st.label} tone={st.tone} /> : null}
-          <Tag label={PURCHASE_STATUS[p.status].label} tone={PURCHASE_STATUS[p.status].tone} />
+          {confirmed ? <Tag label={PURCHASE_STATUS[p.status].label} tone={PURCHASE_STATUS[p.status].tone} /> : null}
         </View>
         {!confirmed ? <Muted>Enregistré sur ce téléphone. Il ne sera définitif qu’après confirmation par le serveur.</Muted> : null}
         {p.status === 'cancelled' ? <Banner kind="info">Annulé : {p.cancel_reason}</Banner> : null}
@@ -221,7 +223,7 @@ export default function PurchaseScreen() {
           <Subtitle>Mise en lots de séchage</Subtitle>
           {lots.map((a) => (
             <ListItem key={a.id} title={`${a.lot_number ?? 'Lot provisoire'} · ${formatKg(a.quantity_kg)}`}
-                      subtitle={a.status === 'cancelled' ? 'Retiré du lot' : a.sync_state === 'local' ? 'Non synchronisé' : undefined}
+                      subtitle={a.status === 'cancelled' ? 'Retiré du lot' : a.sync_state === 'local' ? 'Pas encore envoyé' : undefined}
                       onPress={() => router.push({ pathname: '/sechage/[id]', params: { id: a.lot_id } })} />
           ))}
           <Muted>Réparti : {formatKg(allocatedKg)} sur {formatKg(p.net_kg)}</Muted>
@@ -277,7 +279,7 @@ export default function PurchaseScreen() {
           <Subtitle>Annuler l’achat</Subtitle>
           <Muted>Ses paiements et ses imputations d’avances seront annulés avec lui. Rien n’est supprimé.</Muted>
           <Field label="Motif (obligatoire)" value={cancelReason} onChangeText={setCancelReason} />
-          <Button label="Annuler l’achat" variant="secondary" loading={busy} disabled={!isOnline || cancelReason.trim().length < 3}
+          <Button label="Annuler l’achat" confirm="Annuler cet achat ? Ses paiements et avances seront annulés aussi. L’historique est conservé." variant="secondary" loading={busy} disabled={!isOnline || cancelReason.trim().length < 3}
                   onPress={() => void run(() => rpc('cancel_purchase', { p_purchase: p.id, p_reason: cancelReason }), 'Achat annulé.')} />
         </Card>
       ) : null}

@@ -12,6 +12,8 @@ import { useSync } from '../../../../sync/sync-context';
 import { Banner, Button, Card, Field, ListItem, Muted, Screen, Subtitle, Tag, Title, Toggle } from '../../../../ui/components';
 import { formatAmount, formatDate, formatKg } from '../../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../../ui/error-screen';
+
 /** Détail d'une commande (Prompt 7 §4) : étapes, réservation du stock, bon de commande, vente liée. */
 export default function OrderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

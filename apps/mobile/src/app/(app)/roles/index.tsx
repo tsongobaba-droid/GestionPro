@@ -3,6 +3,8 @@ import { useActiveCompany } from '../../../auth/session-context';
 import { useRoles } from '../../../team/types';
 import { Banner, Button, Card, ListItem, Loading, Muted, OnlineOnly, Screen, Tag, Title } from '../../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Rôles de l'entreprise (Prompt 3 §5 et §6) : rôles de départ modifiables + rôles personnalisés. */
 export default function RolesScreen() {
   const { companyId, can } = useActiveCompany();

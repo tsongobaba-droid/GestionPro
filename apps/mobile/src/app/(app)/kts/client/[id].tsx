@@ -9,6 +9,8 @@ import { useSync } from '../../../../sync/sync-context';
 import { Banner, Button, Card, Field, ListItem, Muted, Screen, Subtitle, Tag, Title } from '../../../../ui/components';
 import { formatAmount, formatDate, formatDateTime } from '../../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../../ui/error-screen';
+
 type Action = 'support' | 'suspend' | 'reactivate' | 'cancel' | 'extend' | 'trial';
 const LABELS: Record<Action, string> = {
   support: 'Demander un accès de support',

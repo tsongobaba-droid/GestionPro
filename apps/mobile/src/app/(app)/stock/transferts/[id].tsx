@@ -9,6 +9,8 @@ import { useSync } from '../../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Loading, Muted, Screen, Stat, StatRow, Subtitle, Tag, Title } from '../../../../ui/components';
 import { formatDateTime, formatKg, parseAmount } from '../../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../../ui/error-screen';
+
 /** Fiche d'un transfert (Prompt 6 §6–§8) : validation, préparation, départ, réception, clôture des écarts. */
 export default function TransferScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -91,7 +93,7 @@ export default function TransferScreen() {
           {transferCanDepart(t.status) && can('stock.transfers') ? <Button label="Enregistrer le départ" onPress={() => setPanel('depart')} /> : null}
           {transferCanReceive(t.status) && (can('stock.transfers') || can('stock.entries')) ? <Button label="Enregistrer une réception" onPress={() => setPanel('receive')} /> : null}
           {['in_transit', 'partially_received', 'received'].includes(t.status) && can('stock.transfers') ? <Button label="Clôturer le transfert" variant="secondary" onPress={() => setPanel('close')} /> : null}
-          {canTransferTransition(t.status, 'cancelled') && can('stock.transfers') ? <Button label="Annuler le transfert" variant="link" onPress={() => setPanel('cancel')} /> : null}
+          {canTransferTransition(t.status, 'cancelled') && can('stock.transfers') ? <Button label="Annuler le transfert" confirm="Annuler ce transfert ? Le cacao reste dans le dépôt de départ." variant="link" onPress={() => setPanel('cancel')} /> : null}
           {['closed', 'cancelled'].includes(t.status) ? <Muted>Transfert terminé.</Muted> : null}
 
           {panel === 'depart' ? (

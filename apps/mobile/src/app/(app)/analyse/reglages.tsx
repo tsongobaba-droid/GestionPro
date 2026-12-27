@@ -9,6 +9,8 @@ import { useRemote } from '../../../lib/use-remote';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Field, Muted, OnlineOnly, Screen, Subtitle } from '../../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 type Draft = Record<keyof AnalyticsSettings, string>;
 const FIELDS: { key: keyof AnalyticsSettings; label: string }[] = [
   { key: 'max_purchase_price_usd', label: 'Prix d’achat maximum (USD/kg)' }, { key: 'max_purchase_price_cdf', label: 'Prix d’achat maximum (FC/kg)' },

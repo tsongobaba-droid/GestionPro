@@ -6,6 +6,8 @@ import { useRemote } from '../../lib/use-remote';
 import { useSync } from '../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Loading, Muted, OnlineOnly, Screen, Tag, Title } from '../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../ui/error-screen';
+
 interface Zone { id: string; name: string; territory: string | null; description: string | null; status: 'active' | 'suspended' | 'archived' }
 interface Depot { id: string; name: string; location: string | null; zone_id: string | null; status: 'active' | 'suspended' | 'archived' }
 

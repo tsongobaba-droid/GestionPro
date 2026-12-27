@@ -7,6 +7,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Muted, Screen, Subtitle, Title } from '../../../ui/components';
 import { formatDate, formatKg, parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /**
  * Entrée en stock (Prompt 6 §4) : achat de terrain pas encore entré dans un dépôt, ou retour de cacao.
  * Un achat validé avec un dépôt entre automatiquement : rien à saisir.

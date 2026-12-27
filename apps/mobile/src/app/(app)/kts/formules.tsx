@@ -6,6 +6,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, ListItem, Muted, Screen, Subtitle, Tag } from '../../../ui/components';
 import { formatAmount, formatDateTime } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Formules, prix et historique des tarifs (Prompt 13 §4). */
 export default function KtsPlans() {
   const { isOnline } = useSync();

@@ -8,6 +8,8 @@ import { shareCsv } from '../../../../sales/documents';
 import { Banner, Button, Card, Choice, Field, ListItem, Muted, Screen, Subtitle, Tag } from '../../../../ui/components';
 import { formatAmount } from '../../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../../ui/error-screen';
+
 /** Liste des clients (Prompt 7 §1) : recherche, meilleurs clients, export pour Excel. */
 export default function CustomersScreen() {
   const { companyId, can } = useActiveCompany();

@@ -15,7 +15,7 @@ export async function kvPut(db: SQLiteDatabase, key: string, value: unknown): Pr
   await db.runAsync('INSERT INTO kv (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [key, JSON.stringify(value)]);
 }
 export const KEYS = {
-  attempts: 'security:attempts', notice: 'security:notice', lock: 'security:lock',
+  attempts: 'security:attempts', lastUser: 'security:last_user', notice: 'security:notice', lock: 'security:lock',
   policy: (companyId: string) => `security:policy:${companyId}`, online: (userId: string) => `security:online:${userId}`,
 };
 export const readAttempts = (db: SQLiteDatabase) => kvGet<LoginAttempts>(db, KEYS.attempts, NO_ATTEMPTS);

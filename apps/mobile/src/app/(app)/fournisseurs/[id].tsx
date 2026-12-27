@@ -12,6 +12,8 @@ import {
 } from '../../../ui/components';
 import { formatAmount, formatDate, formatDateTime, formatKg } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface Summary {
   currency: CurrencyCode; deliveries: number; quantity_kg: string; total_amount: string; advance_applied: string;
   paid_amount: string; balance: string; advances_given: string; advances_outstanding: string;

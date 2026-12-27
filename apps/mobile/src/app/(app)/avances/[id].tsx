@@ -8,6 +8,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Field, ListItem, Loading, Muted, Screen, Stat, StatRow, Subtitle, Tag, Title } from '../../../ui/components';
 import { formatAmount, formatDate, formatDateTime } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Détail d'une avance : montant initial conservé, régularisations successives, reliquat. */
 export default function AdvanceScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -64,7 +66,7 @@ export default function AdvanceScreen() {
         <Card>
           <Subtitle>Annuler l’avance (erreur de saisie)</Subtitle>
           <Field label="Motif" value={reason} onChangeText={setReason} />
-          <Button label="Annuler l’avance" variant="secondary" disabled={!isOnline || reason.trim().length < 3}
+          <Button label="Annuler l’avance" confirm="Annuler cette avance ? L’historique est conservé." variant="secondary" disabled={!isOnline || reason.trim().length < 3}
                   onPress={() => rpc('cancel_advance', { p_advance: id, p_reason: reason }).then(
                     () => { setMessage({ kind: 'success', text: 'Avance annulée.' }); void sync('manual'); },
                     (e: unknown) => setMessage({ kind: 'error', text: errorText(e) }))} />

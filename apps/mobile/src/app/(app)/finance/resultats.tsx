@@ -7,6 +7,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, Muted, OnlineOnly, Screen, Stat, StatRow, Subtitle, Title } from '../../../ui/components';
 import { formatAmount, formatDate } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface Line {
   currency: string; revenue: string; cocoa_acquisition: string; drying: string; transport: string; other_attributable: string; cost_of_sales: string;
   gross_margin: string; operating: string; operating_result: string; financial: string; net_result: string; realized_net: string; realized_revenue: string;

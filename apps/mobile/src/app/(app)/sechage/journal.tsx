@@ -11,6 +11,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Loading, Muted, Screen, Subtitle, Tag, Title } from '../../../ui/components';
 import { formatDateTime, formatKg, parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Journal des opérations de séchage (Prompt 5 §8) : suivre l'évolution du lot, hors connexion. */
 export default function JournalScreen() {
   const { lot: lotId } = useLocalSearchParams<{ lot: string }>();

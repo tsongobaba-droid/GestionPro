@@ -4,6 +4,8 @@ import { CacheAge, PendingList, stockLabel, useStockData } from '../../../../sto
 import { Button, Card, ListItem, Muted, Screen, Subtitle, Tag } from '../../../../ui/components';
 import { formatAmount, formatDateTime, formatKg } from '../../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../../ui/error-screen';
+
 /** Liste des transports (Prompt 6 §9). */
 export default function TransportsScreen() {
   const { companyId, can } = useActiveCompany();

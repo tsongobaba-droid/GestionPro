@@ -11,6 +11,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Muted, Screen, Subtitle, Tag, Title } from '../../../ui/components';
 import { formatDate, formatKg, parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Réservations pour un client ou une commande (Prompt 6 §11) : jamais une sortie physique. */
 export default function ReservationsScreen() {
   const db = useSQLiteContext();

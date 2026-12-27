@@ -9,6 +9,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Button, Card, Field, ListItem, Muted, Screen, Subtitle, Tag, Toggle } from '../../../ui/components';
 import { formatAmount, formatDate, parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const endOfDay = (d: string) => `${d}T23:59:59+02:00`;
 const nowIso = () => new Date().toISOString();

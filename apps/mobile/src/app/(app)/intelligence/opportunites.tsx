@@ -8,6 +8,8 @@ import {
 import { Banner, Button, Card, Choice, Screen, Subtitle, Tag } from '../../../ui/components';
 import { colors } from '../../../ui/theme';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 type Offer = { id: string; wet: string; moisture: string; price: string; costs: string; quality: string; risk: string };
 const blank = (id: string): Offer => ({ id, wet: '', moisture: '', price: '', costs: '', quality: '', risk: '' });
 const WEIGHTS = [{ value: '0', label: '0' }, { value: '1', label: '1' }, { value: '2', label: '2' }, { value: '3', label: '3' }] as const;

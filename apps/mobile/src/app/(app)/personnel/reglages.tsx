@@ -6,6 +6,8 @@ import { useRemote } from '../../../lib/use-remote';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Field, Muted, OnlineOnly, Screen, Title, Toggle } from '../../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface Settings {
   buyer_multi_zone: boolean; inactivity_days: number; unjustified_days: number; unusual_expense_factor: string; unusual_activity_factor: string;
   undelivered_days: number; quantity_gap_pct: string; report_every_days: number | null;

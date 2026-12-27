@@ -5,8 +5,10 @@ import { errorText } from '../../../lib/api';
 import { useRefs } from '../../../purchases/refs';
 import { PendingSalesList, saleRemaining, SaleStatusTag, salesLabel, useSalesData } from '../../../sales/components';
 import { shareCsv } from '../../../sales/documents';
-import { Banner, Button, Card, Choice, Field, ListItem, Muted, Screen } from '../../../ui/components';
+import { Banner, Button, Card, Choice, Empty, Field, ListItem, Paged, Screen } from '../../../ui/components';
 import { formatAmount, formatDate, formatKg } from '../../../ui/format';
+
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
 
 /** Liste des ventes avec filtres simples et export pour Excel. */
 export default function SalesListScreen() {
@@ -42,12 +44,11 @@ export default function SalesListScreen() {
         <Field label="Rechercher (numéro, client)" value={q} onChangeText={setQ} />
         <Choice value={status} onChange={setStatus} options={[{ value: 'all', label: 'Toutes' }, { value: 'unpaid', label: 'À encaisser' },
           { value: 'to_deliver', label: 'À livrer' }, { value: 'draft', label: 'Brouillons' }, { value: 'cancelled', label: 'Annulées' }]} />
-        {list.map((s) => (
+        <Paged items={list} empty={<Empty icon="handshake" title="Aucune vente" />} render={(s) => (
           <ListItem key={s.id} title={`${s.number} · ${d.customerName(s.customer_id)}`}
                     subtitle={`${formatDate(s.sold_at)} · ${formatKg(s.quantity_kg)} · ${formatAmount(s.net_amount, s.currency)}${Number(s.balance) > 0 && s.status === 'validated' ? ` · reste ${formatAmount(s.balance, s.currency)}` : ''}${s.blocked_reason && s.status === 'draft' ? ` · ${s.blocked_reason}` : ''}`}
                     right={<SaleStatusTag s={s} />} onPress={() => router.push({ pathname: '/ventes/[id]', params: { id: s.id } })} />
-        ))}
-        {list.length === 0 ? <Muted>Aucune vente.</Muted> : null}
+        )} />
         <Button label="Exporter pour Excel (CSV)" variant="secondary" onPress={() => void exportCsv()} />
       </Card>
       <PendingSalesList ops={d.pending} filter={(op) => op.type === 'sale.create' || op.type === 'sale.validate'} />

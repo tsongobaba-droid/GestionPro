@@ -10,6 +10,8 @@ import { useSync } from '../../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, Muted, Screen, Title } from '../../../../ui/components';
 import { formatKg, parseAmount } from '../../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../../ui/error-screen';
+
 /** Création d'une demande de transfert (Prompt 6 §6). Le stock ne bouge qu'au départ effectif. */
 export default function NewTransferScreen() {
   const db = useSQLiteContext();

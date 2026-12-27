@@ -4,8 +4,10 @@ import { useState } from 'react';
 import { useActiveCompany } from '../../../auth/session-context';
 import { PURCHASE_STATUS, syncTag, useLocal, useRefs } from '../../../purchases/refs';
 import { listPurchases } from '../../../purchases/store';
-import { Button, Card, Choice, Field, ListItem, Muted, Screen, Stat, StatRow, Tag, Title } from '../../../ui/components';
+import { Button, Card, Choice, Empty, Field, ListItem, Paged, Screen, Stat, StatRow, Tag, Title } from '../../../ui/components';
 import { formatAmount, formatDateTime, formatKg } from '../../../ui/format';
+
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
 
 type Period = 'today' | 'week' | 'all';
 type Pay = 'all' | 'unpaid' | 'partial' | 'paid' | 'pending' | 'local';
@@ -42,7 +44,7 @@ export default function PurchasesScreen() {
 
   return (
     <Screen>
-      {can('purchases.create') ? <Button label="Nouvel achat" onPress={() => router.push('/achats/nouveau')} /> : null}
+      {can('purchases.create') ? <Button label="➕ Nouvel achat" onPress={() => router.push('/achats/nouveau')} /> : null}
       {can('reports.operational') || can('purchases.read') ? (
         <Button label="Tableau de bord des achats" variant="secondary" onPress={() => router.push('/achats/tableau')} />
       ) : null}
@@ -62,7 +64,7 @@ export default function PurchasesScreen() {
         <Choice value={period} onChange={setPeriod} options={[{ value: 'today', label: 'Aujourd’hui' }, { value: 'week', label: '7 jours' }, { value: 'all', label: 'Tout' }]} />
         <Choice value={pay} onChange={setPay} options={[
           { value: 'all', label: 'Tous' }, { value: 'unpaid', label: 'Non payés' }, { value: 'partial', label: 'Partiels' },
-          { value: 'paid', label: 'Payés' }, { value: 'pending', label: 'En attente' }, { value: 'local', label: 'Non synchronisés' }]} />
+          { value: 'paid', label: 'Payés' }, { value: 'pending', label: 'En attente' }, { value: 'local', label: 'Pas encore envoyés' }]} />
         {activeZones.length > 0 ? (
           <Choice value={zone} onChange={setZone} options={[{ value: '', label: 'Toutes zones' }, ...activeZones.map((z) => ({ value: z.id, label: z.name }))]} />
         ) : null}
@@ -70,7 +72,7 @@ export default function PurchasesScreen() {
           <Choice value={mineOnly} onChange={setMineOnly} options={[{ value: 'all', label: 'Tous les acheteurs' }, { value: 'mine', label: 'Mes achats' }]} />
         ) : null}
         <Field label="Rechercher" value={q} onChangeText={setQ} placeholder="Numéro ou fournisseur" />
-        {list.map((p) => {
+        <Paged items={list} empty={<Empty icon="shopping-cart" title="Aucun achat ici" text="Changez la période ou les filtres, ou enregistrez un achat." />} render={(p) => {
           const st = syncTag(p);
           return (
             <ListItem key={p.id} title={`${p.supplier_name ?? '—'} · ${formatKg(p.net_kg)}`}
@@ -78,8 +80,7 @@ export default function PurchasesScreen() {
                       right={<Tag label={st?.label.slice(0, 16) ?? PURCHASE_STATUS[p.status].label} tone={st?.tone ?? PURCHASE_STATUS[p.status].tone} />}
                       onPress={() => router.push({ pathname: '/achats/[id]', params: { id: p.id } })} />
           );
-        })}
-        {list.length === 0 ? <Muted>Aucun achat pour ces filtres.</Muted> : null}
+        }} />
       </Card>
     </Screen>
   );

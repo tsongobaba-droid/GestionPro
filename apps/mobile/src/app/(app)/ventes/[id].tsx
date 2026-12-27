@@ -13,6 +13,8 @@ import { Banner, Button, Card, Choice, Field, ListItem, Muted, Screen, Stat, Sta
 import { formatAmount, formatDate, formatDateTime, formatKg, parseAmount } from '../../../ui/format';
 import { CommentsCard } from '../../../notifications/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface Margin {
   revenue: string; cocoa_cost: string | null; direct_costs: string; margin: string | null; margin_pct: string | null; kind: string; note: string;
   cost?: { cost_per_kg?: string; basis?: string; final?: boolean } | null;
@@ -266,7 +268,7 @@ export default function SaleScreen() {
         <Card>
           <Subtitle>Annuler la vente</Subtitle>
           <Field label="Motif (obligatoire)" value={reason} onChangeText={setReason} />
-          <Button label="Annuler la vente" variant="secondary" disabled={!isOnline || reason.trim().length < 3}
+          <Button label="Annuler la vente" confirm="Annuler cette vente ? Le cacao retourne dans le stock. L’historique est conservé." variant="secondary" disabled={!isOnline || reason.trim().length < 3}
                   onPress={() => void online(() => rpc('cancel_sale', { p_sale: sale.id, p_reason: reason.trim() }), 'Vente annulée : le stock a été rétabli par un mouvement de correction.')} />
           <Muted>Impossible si des paiements, livraisons ou retours existent : annulez-les d’abord. L’historique est conservé.</Muted>
         </Card>

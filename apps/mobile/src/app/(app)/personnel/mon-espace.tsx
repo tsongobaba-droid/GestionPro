@@ -5,6 +5,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, ListItem, Muted, Screen, Stat, StatRow, Subtitle, Tag, Tile, TileGrid, Title } from '../../../ui/components';
 import { formatAmount, formatDate, formatDateTime, formatKg } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Espace simplifié de l'acheteur (Prompt 9 §19) : fonctionne hors connexion avec les dernières données reçues. */
 export default function BuyerSpace() {
   const { can } = useActiveCompany();

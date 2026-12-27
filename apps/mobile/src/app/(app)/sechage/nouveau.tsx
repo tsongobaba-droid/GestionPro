@@ -13,6 +13,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Muted, Screen, Stat, StatRow, Subtitle, Title } from '../../../ui/components';
 import { formatDate, formatKg, parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Création d'un lot et regroupement d'achats (Prompt 5 §3-4) — hors connexion possible. */
 export default function NewLotScreen() {
   const db = useSQLiteContext();

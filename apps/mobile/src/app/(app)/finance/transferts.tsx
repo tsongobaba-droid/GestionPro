@@ -9,6 +9,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Field, ListItem, Muted, Screen, Subtitle, Tag, Title } from '../../../ui/components';
 import { formatAmount, formatDate, parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /**
  * Transferts internes (Prompt 8 §11) : caisse → banque, banque → caisse, Mobile Money → caisse, entre deux Mobile Money…
  * Un transfert n'est ni une recette ni une dépense ; les frais sont enregistrés à part comme dépense financière.

@@ -9,6 +9,8 @@ import { useSync } from '../../../../sync/sync-context';
 import { Banner, Button, Card, Field, ListItem, Muted, Screen, Subtitle, Toggle } from '../../../../ui/components';
 import { formatDateTime } from '../../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../../ui/error-screen';
+
 /** Fiche d'incident (Prompt 14 §14) : gravité, comptes concernés, mesures, cause, personnes prévenues et suivi. */
 export default function IncidentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

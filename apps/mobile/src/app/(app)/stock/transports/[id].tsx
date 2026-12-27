@@ -12,6 +12,8 @@ import { useSync } from '../../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Loading, Muted, Screen, Stat, StatRow, Subtitle, Tag, Title } from '../../../../ui/components';
 import { formatAmount, formatDateTime, formatKg, parseAmount } from '../../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../../ui/error-screen';
+
 /**
  * Fiche d'un transport (Prompt 6 §9–§10) : arrivée, écart de poids, et affectation du coût
  * à un achat, un lot, un transfert ou un client — jamais deux fois à la même opération.
@@ -102,7 +104,7 @@ export default function TransportScreen() {
           <View style={{ gap: 8 }}>
             {['planned', 'in_transit'].includes(t.status) ? <Button label="Enregistrer l’arrivée" onPress={() => setPanel('arrive')} /> : null}
             {t.status !== 'cancelled' && total.minus(used).gt(0) ? <Button label="Affecter le coût" variant="secondary" onPress={() => setPanel('allocate')} /> : null}
-            {['planned', 'in_transit'].includes(t.status) && !t.transfer_id ? <Button label="Annuler le transport" variant="link" onPress={() => setPanel('cancel')} /> : null}
+            {['planned', 'in_transit'].includes(t.status) && !t.transfer_id ? <Button label="Annuler le transport" confirm="Annuler ce transport ?" variant="link" onPress={() => setPanel('cancel')} /> : null}
           </View>
           {panel === 'arrive' ? (
             <>

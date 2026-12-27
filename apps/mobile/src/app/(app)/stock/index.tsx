@@ -6,6 +6,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, ListItem, Muted, Screen, Stat, StatRow, Subtitle, Tile, TileGrid, Title } from '../../../ui/components';
 import { formatKg } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Tableau de bord logistique (Prompt 6 §12) : stock par état et par dépôt, flux, alertes, accès rapides. */
 export default function StockHome() {
   const { companyId, can } = useActiveCompany();

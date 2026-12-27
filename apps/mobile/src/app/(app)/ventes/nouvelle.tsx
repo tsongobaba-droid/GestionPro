@@ -15,6 +15,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, Muted, Screen, Stat, StatRow, Subtitle, Title, Toggle } from '../../../ui/components';
 import { formatAmount, formatKg, parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /**
  * Nouvelle vente (Prompt 7 §3). Le téléphone calcule les montants et prévient (stock, prix, crédit) ;
  * le serveur décide : si le stock ne suffit pas, la vente reste en BROUILLON avec le motif, jamais validée en silence.

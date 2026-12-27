@@ -11,6 +11,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Loading, Muted, Screen, Stat, StatRow, Subtitle, Tag, Title } from '../../../ui/components';
 import { formatDateTime, formatKg, parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Gestion des pertes et anomalies (Prompt 5 §11) : estimées ou constatées, motif, alerte. */
 export default function LossesScreen() {
   const { lot: lotId } = useLocalSearchParams<{ lot: string }>();

@@ -10,6 +10,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, Muted, Screen, Title } from '../../../ui/components';
 import { parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Rapport d'activité du jour (hors connexion, date réelle conservée). */
 export default function ActivityReport() {
   const db = useSQLiteContext();

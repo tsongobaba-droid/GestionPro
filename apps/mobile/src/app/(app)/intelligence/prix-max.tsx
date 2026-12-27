@@ -6,6 +6,8 @@ import {
 } from '../../../intelligence/components';
 import { Banner, Button, Card, Screen, Subtitle, Tag } from '../../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Prix maximum d'achat (Prompt 11 §2) — hors connexion. */
 export default function MaxPriceScreen() {
   const { active } = useActiveCompany();

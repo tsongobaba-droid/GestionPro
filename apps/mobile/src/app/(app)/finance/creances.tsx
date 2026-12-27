@@ -7,6 +7,8 @@ import { useSalesData } from '../../../sales/components';
 import { Button, Card, Muted, Subtitle } from '../../../ui/components';
 import { formatAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Créances (Prompt 8 §9) : clients (ventes à crédit), avances fournisseurs, prêts accordés et autres créances. */
 export default function ReceivablesScreen() {
   const { companyId } = useActiveCompany();

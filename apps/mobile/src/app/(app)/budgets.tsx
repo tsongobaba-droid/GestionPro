@@ -12,6 +12,8 @@ import { Banner, Button, Card, Choice, Field, ListItem, Muted, Screen, Subtitle,
 import { formatAmount, formatDate, parseAmount } from '../../ui/format';
 import type { BudgetRow } from './index';
 
+export { ErrorScreen as ErrorBoundary } from '../../ui/error-screen';
+
 interface Budget {
   id: string; buyer_id: string; amount: string; used_amount: string; remaining_amount: string; currency: 'USD' | 'CDF';
   allocated_on: string; reason: string; status: 'active' | 'closed' | 'cancelled'; alert_threshold_pct: string;

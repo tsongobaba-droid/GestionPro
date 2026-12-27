@@ -9,6 +9,8 @@ import { useSync } from '../../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, Muted, Screen, Title } from '../../../../ui/components';
 import { parseAmount } from '../../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../../ui/error-screen';
+
 /** Enregistrement d'un transport (Prompt 6 §9) : véhicule, chauffeur, poids, coûts. */
 export default function NewTransportScreen() {
   const db = useSQLiteContext();

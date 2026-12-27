@@ -8,6 +8,8 @@ import { useRemote } from '../../../lib/use-remote';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, Loading, Muted, OnlineOnly, Screen, Subtitle, Toggle } from '../../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface Prefs {
   disabled_categories: NotificationCategory[]; channels: Record<string, boolean>; quiet_start: string | null; quiet_end: string | null;
   push_min_priority: NotificationPriority; language: 'fr' | 'en'; external_consent: boolean; phone: string | null; email: string | null;

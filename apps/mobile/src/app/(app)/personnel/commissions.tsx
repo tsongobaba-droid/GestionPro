@@ -9,6 +9,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Muted, OnlineOnly, Screen, Subtitle, Tag, Title } from '../../../ui/components';
 import { formatAmount, formatDate, formatKg, parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface Rule { id: string; name: string; kind: string; rate: string; currency: string; period: string; min_kg: string | null; quality: string | null; threshold_pct: string | null; cap: string | null; buyer_id: string | null; status: string }
 interface Commission { id: string; rule_id: string; buyer_id: string; period_start: string; period_end: string; base_kg: string; amount: string; currency: string; status: 'calculated' | 'validated' | 'rejected'; payslip_id: string | null; decision_note: string | null }
 const STATUS = { calculated: ['Prévisionnelle', 'warning'], validated: ['Validée', 'success'], rejected: ['Rejetée', 'danger'] } as const;

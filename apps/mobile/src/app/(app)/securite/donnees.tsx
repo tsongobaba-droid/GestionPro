@@ -11,6 +11,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Field, ListItem, Muted, Screen, Subtitle, Tag } from '../../../ui/components';
 import { formatDate } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface Start { company: unknown; members: unknown; exported_at: string; tables: { table: string; rows: number }[] }
 
 /** Mes données (Prompt 14 §13) : export complet, correction, fermeture, suppression. Réservé au propriétaire. */

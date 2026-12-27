@@ -6,6 +6,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, ListItem, Muted, Screen, Stat, StatRow, Subtitle, Tile, TileGrid, Title } from '../../../ui/components';
 import { formatAmount, formatDate, formatDateTime, formatKg } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Accueil commercial (Prompt 7 §14) : grandes tuiles, chiffres du mois, ventes récentes, saisies en attente. */
 export default function SalesHome() {
   const { companyId, can } = useActiveCompany();

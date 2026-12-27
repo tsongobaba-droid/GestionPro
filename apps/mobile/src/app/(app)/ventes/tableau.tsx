@@ -9,6 +9,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, Muted, OnlineOnly, Screen, Stat, StatRow, Subtitle } from '../../../ui/components';
 import { formatAmount, formatDate, formatKg } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface Dash {
   by_currency: { currency: string; sales_count: number; kg: string; revenue: string; avg_price: string | null; collected: string; receivables: string;
     credit_sales: number; paid_sales: number; awaiting_delivery: number; returned_kg: string; margin_estimated: string | null; margin_actual: string | null; margin_unknown: number | null }[];

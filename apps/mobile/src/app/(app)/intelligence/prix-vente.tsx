@@ -5,6 +5,8 @@ import { amount, Availability, Chips, CURRENCIES, Explain, NumField, pcts, Row, 
 import { Banner, Card, Screen, Subtitle } from '../../../ui/components';
 import { BarChart } from '../../../analytics/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Simulateur de prix de vente (Prompt 11 §9) — hors connexion. */
 export default function SalePriceScreen() {
   const { active } = useActiveCompany();

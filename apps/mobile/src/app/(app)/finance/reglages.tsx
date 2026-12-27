@@ -7,6 +7,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Muted, OnlineOnly, Screen, Subtitle, Title } from '../../../ui/components';
 import { parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 const LINES = [{ value: 'operating', label: 'Charges de fonctionnement' }, { value: 'logistics', label: 'Coûts directs (logistique)' },
   { value: 'drying_storage', label: 'Coûts directs (séchage, stockage)' }, { value: 'financial', label: 'Charges financières' }];
 

@@ -8,6 +8,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, Muted, OnlineOnly, Screen, Subtitle, Title } from '../../../ui/components';
 import { formatDate } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 const REPORTS = [
   { value: 'individual', label: 'Rapport individuel d’un acheteur' }, { value: 'purchases', label: 'Achats par acheteur' },
   { value: 'expenses', label: 'Dépenses par acheteur' }, { value: 'budgets', label: 'Budgets attribués' }, { value: 'funds', label: 'Fonds remis et justifiés' },

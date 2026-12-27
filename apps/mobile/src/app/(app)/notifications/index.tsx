@@ -11,8 +11,10 @@ import { NotificationRow, when } from '../../../notifications/components';
 import { loadNotifications, notificationAction } from '../../../notifications/store';
 import { useLocal } from '../../../purchases/refs';
 import { useSync } from '../../../sync/sync-context';
-import { Banner, Button, Card, Muted, Screen, Stat, StatRow, Subtitle } from '../../../ui/components';
+import { Button, Card, Empty, Muted, Paged, Screen, Stat, StatRow, Subtitle } from '../../../ui/components';
 import { spacing } from '../../../ui/theme';
+
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
 
 type StatusFilter = 'open' | 'unread' | 'resolved' | 'archived' | '';
 const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
@@ -65,8 +67,7 @@ export default function NotificationsScreen() {
         <Chips options={STATUS_FILTERS} value={status} onChange={setStatus} />
         <Chips options={CATEGORY_FILTERS} value={category} onChange={setCategory} />
         <Subtitle>{list.length} notification(s)</Subtitle>
-        {list.length === 0 ? <Banner kind="success">Rien à signaler ici.</Banner> : null}
-        {list.map((n) => <NotificationRow key={n.id} n={n} onPress={() => router.push(`/notifications/${n.id}` as Href)} />)}
+        <Paged items={list} empty={<Empty icon="bell" title="Rien à signaler" text="Les nouvelles alertes apparaîtront ici." />} render={(n) => <NotificationRow key={n.id} n={n} onPress={() => router.push(`/notifications/${n.id}` as Href)} />} />
         <Muted>Lire une notification ne veut pas dire que la situation est réglée : utilisez « Marquer comme résolue » une fois traitée.</Muted>
       </Card>
     </Screen>

@@ -7,6 +7,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Muted, OnlineOnly, Screen, Subtitle } from '../../../ui/components';
 import { formatDate } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 const REPORTS = [
   { value: 'general', label: 'Rapport général de l’entreprise' }, { value: 'purchases_daily', label: 'Achats — journalier' },
   { value: 'purchases_weekly', label: 'Achats — hebdomadaire' }, { value: 'purchases_monthly', label: 'Achats — mensuel' },

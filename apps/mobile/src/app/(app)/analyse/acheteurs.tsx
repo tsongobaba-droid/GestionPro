@@ -5,6 +5,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, Loading, Muted, OnlineOnly, Screen, Tag } from '../../../ui/components';
 import { formatAmount, formatKg } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Acheteurs de terrain (Prompt 10 §9) : classement multicritère, jamais sur le seul volume. */
 export default function BuyersAnalysisScreen() {
   const { isOnline } = useSync();

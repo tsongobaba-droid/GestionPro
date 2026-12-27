@@ -6,6 +6,8 @@ import { ObligationsScreen } from '../../../finance/obligations';
 import { Button, Card, Muted, Subtitle } from '../../../ui/components';
 import { formatAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Dettes (Prompt 8 §8) : fournisseurs (achats non soldés), dépenses non payées, emprunts et autres dettes. */
 export default function DebtsScreen() {
   const { companyId } = useActiveCompany();

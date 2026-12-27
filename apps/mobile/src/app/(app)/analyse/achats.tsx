@@ -7,6 +7,9 @@ import type { PurchasesData } from '../../../analytics/types';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, Loading, Muted, OnlineOnly, Screen, Stat, StatRow, Subtitle } from '../../../ui/components';
 import { formatAmount, formatKg } from '../../../ui/format';
+import { colors } from '../../../ui/theme';
+
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
 
 const BUCKETS = [{ value: '', label: 'Auto' }, { value: 'day', label: 'Par jour' }, { value: 'week', label: 'Par semaine' }, { value: 'month', label: 'Par mois' }] as const;
 
@@ -53,7 +56,7 @@ export default function PurchasesAnalysisScreen() {
             <Subtitle>Évolution des quantités</Subtitle>
             <ColumnChart points={series.map((p) => ({ label: shortDate(p.period), value: num(p.kg) }))} />
             <Subtitle>Évolution du prix moyen ({c === 'CDF' ? 'FC' : c}/kg)</Subtitle>
-            <ColumnChart color="#C9A227" points={series.map((p) => ({ label: shortDate(p.period), value: num(p.avg_price) }))} />
+            <ColumnChart color={colors.gold} points={series.map((p) => ({ label: shortDate(p.period), value: num(p.avg_price) }))} />
             {series.length < 2 ? <Muted>Pas assez de points pour une courbe sur cette période.</Muted> : null}
           </Card>
           <Card>
@@ -62,11 +65,11 @@ export default function PurchasesAnalysisScreen() {
           </Card>
           <Card>
             <Subtitle>Comparaison des acheteurs</Subtitle>
-            <BarChart color="#2E7D32" bars={x.by_buyer.map((b) => ({ label: `${b.name} (${b.count ?? 0})`, value: num(b.kg), display: `${formatKg(b.kg)} · ${perKg(b.avg_price, b.currency)}` }))} />
+            <BarChart color={colors.green} bars={x.by_buyer.map((b) => ({ label: `${b.name} (${b.count ?? 0})`, value: num(b.kg), display: `${formatKg(b.kg)} · ${perKg(b.avg_price, b.currency)}` }))} />
           </Card>
           <Card>
             <Subtitle>Répartition par fournisseur (20 premiers)</Subtitle>
-            <BarChart color="#795548" bars={(x.by_supplier ?? []).map((s) => ({ label: s.name, value: num(s.kg), display: `${formatKg(s.kg)} · ${formatAmount(s.amount, s.currency)}` }))} />
+            <BarChart color={colors.cacaoLight} bars={(x.by_supplier ?? []).map((s) => ({ label: s.name, value: num(s.kg), display: `${formatKg(s.kg)} · ${formatAmount(s.amount, s.currency)}` }))} />
           </Card>
         </>
       ) : null}

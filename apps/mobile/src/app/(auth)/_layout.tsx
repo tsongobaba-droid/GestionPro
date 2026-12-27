@@ -10,7 +10,7 @@ export default function AuthLayout() {
         contentStyle: { backgroundColor: colors.cream },
       }}
     >
-      <Stack.Screen name="index" options={{ title: 'CACAO PROFIT' }} />
+      <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="inscription" options={{ title: 'Créer un compte' }} />
       <Stack.Screen name="mot-de-passe" options={{ title: 'Mot de passe oublié' }} />
     </Stack>

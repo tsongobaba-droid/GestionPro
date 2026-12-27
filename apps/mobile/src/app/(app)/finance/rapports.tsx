@@ -7,6 +7,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, Muted, OnlineOnly, Screen, Subtitle, Title } from '../../../ui/components';
 import { formatDate } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 const REPORTS = [
   { value: 'cash_journal', label: 'Journal de caisse' }, { value: 'bank_journal', label: 'Journal bancaire' }, { value: 'mobile_journal', label: 'Journal Mobile Money' },
   { value: 'receipts', label: 'Recettes' }, { value: 'expenses', label: 'Dépenses' }, { value: 'supplier_payments', label: 'Paiements fournisseurs' },

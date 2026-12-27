@@ -9,6 +9,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Muted, OnlineOnly, Screen, Subtitle, Title } from '../../../ui/components';
 import { formatDate, parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface Obj { id: string; buyer_id: string; metric: string; period: string; target: string; currency: string | null; valid_from: string; valid_to: string | null }
 
 /** Objectifs par acheteur : jour, semaine ou mois (kg, prix moyen maximum, budget, nouveaux fournisseurs, livraison, qualité). */

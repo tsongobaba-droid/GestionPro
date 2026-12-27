@@ -10,6 +10,7 @@ import { pullSalesData } from '../sales/store';
 import { pullFinanceData } from '../finance/store';
 import { pullIntelligenceData } from '../intelligence/store';
 import { pullNotifications } from '../notifications/store';
+import { pullHome } from '../home/store';
 import { pullStaffData } from '../staff/store';
 
 /** Transport réel : fonction PostgreSQL `sync_push` (idempotente, validée côté serveur). */
@@ -101,12 +102,15 @@ export async function pullTeamData(db: SQLiteDatabase, companyId: string): Promi
 /** Une synchronisation complète : envoi de la file puis récupération des données. */
 export async function runSync(
   db: SQLiteDatabase,
-  params: { deviceId: string; companyId: string | null; permissions?: string[]; trigger: 'auto' | 'manual' },
+  params: { deviceId: string; userId: string; companyId: string | null; permissions?: string[]; trigger: 'auto' | 'manual'; onPart?: () => void },
 ): Promise<SyncLogEntry> {
-  const log = await processQueue(new SqliteOutboxStore(db), supabaseTransport(params.deviceId), {
+  const log = await processQueue(new SqliteOutboxStore(db, params.userId), supabaseTransport(params.deviceId), {
     trigger: params.trigger,
   });
   if (!log.error && params.companyId) {
+    // L'accueil d'abord : il s'affiche sans attendre la copie complète (connexion lente).
+    await pullHome(db, params.companyId);
+    params.onPart?.();
     await pullCompanyData(db, params.companyId);
     await pullTeamData(db, params.companyId);
     await pullPurchaseData(db, params.companyId);

@@ -9,6 +9,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, Muted, OnlineOnly, Screen, Title } from '../../../ui/components';
 import { parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /**
  * Création ou modification d'une caisse / d'un compte (Prompt 8 §2–§4). En ligne seulement.
  * Le type, la devise et le solde initial ne changent plus après création : une correction passe par un mouvement tracé.

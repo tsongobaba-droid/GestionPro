@@ -35,11 +35,19 @@ function toOp(r: OutboxRow): OutboxOp {
 
 /** File d'envoi persistée dans SQLite (même comportement que MemoryOutboxStore testé dans @cacao/core). */
 export class SqliteOutboxStore implements OutboxStore {
-  constructor(private readonly db: SQLiteDatabase) {}
+  private readonly db: SQLiteDatabase;
+  private readonly userId: string;
 
+  constructor(db: SQLiteDatabase, userId: string) {
+    this.db = db;
+    this.userId = userId;
+  }
+
+  /** Téléphone partagé : seules les saisies de la personne connectée partent, jamais celles d'une autre sous son nom. */
   async listUnsent(): Promise<OutboxOp[]> {
     const rows = await this.db.getAllAsync<OutboxRow>(
-      "SELECT * FROM outbox WHERE status IN ('pending','sending') ORDER BY created_at, id",
+      "SELECT * FROM outbox WHERE status IN ('pending','sending') AND user_id = ? ORDER BY created_at, id",
+      [this.userId],
     );
     return rows.map(toOp);
   }

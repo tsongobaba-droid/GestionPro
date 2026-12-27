@@ -7,6 +7,9 @@ import type { SalesData } from '../../../analytics/types';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, ListItem, Loading, Muted, OnlineOnly, Screen, Stat, StatRow, Subtitle } from '../../../ui/components';
 import { formatAmount, formatKg } from '../../../ui/format';
+import { colors } from '../../../ui/theme';
+
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
 
 const BY = [{ value: 'depot', label: 'Dépôt' }, { value: 'quality', label: 'Qualité' }, { value: 'seller', label: 'Vendeur' }] as const;
 
@@ -68,7 +71,7 @@ export default function SalesAnalysisScreen() {
           <Card>
             <Subtitle>Ventes par</Subtitle>
             <Chips value={by} onChange={setBy} options={BY} />
-            <BarChart color="#2E7D32" bars={groups.map((g) => ({ label: `${g.name} (${g.currency === 'CDF' ? 'FC' : g.currency})`, value: num(g.revenue), display: `${formatKg(g.kg)} · ${formatAmount(g.revenue, g.currency)}` }))} />
+            <BarChart color={colors.green} bars={groups.map((g) => ({ label: `${g.name} (${g.currency === 'CDF' ? 'FC' : g.currency})`, value: num(g.revenue), display: `${formatKg(g.kg)} · ${formatAmount(g.revenue, g.currency)}` }))} />
           </Card>
         </>
       ) : null}

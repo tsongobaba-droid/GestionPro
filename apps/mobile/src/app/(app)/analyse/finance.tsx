@@ -7,6 +7,9 @@ import type { FinanceData } from '../../../analytics/types';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, Loading, Muted, OnlineOnly, Screen, Subtitle } from '../../../ui/components';
 import { formatAmount } from '../../../ui/format';
+import { colors } from '../../../ui/theme';
+
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
 
 /** Analyse financière (Prompt 10 §7) : soldes, recettes par origine, dépenses par catégorie, évolution de la trésorerie. */
 export default function FinanceAnalysisScreen() {
@@ -45,12 +48,12 @@ export default function FinanceAnalysisScreen() {
           </Card>
           <Card>
             <Subtitle>Recettes par origine</Subtitle>
-            <BarChart color="#2E7D32" bars={x.receipts_by_origin.filter((r) => r.currency === c).map((r) => ({ label: r.origin, value: num(r.amount), display: formatAmount(r.amount, r.currency) }))} />
+            <BarChart color={colors.green} bars={x.receipts_by_origin.filter((r) => r.currency === c).map((r) => ({ label: r.origin, value: num(r.amount), display: formatAmount(r.amount, r.currency) }))} />
             <Note>Encaissements clients et autres recettes. Un apport ou un emprunt est une entrée d’argent, pas un bénéfice.</Note>
           </Card>
           <Card>
             <Subtitle>Dépenses par catégorie (engagées)</Subtitle>
-            <BarChart color="#C62828" bars={x.expenses_by_category.filter((e) => e.currency === c).map((e) => ({ label: e.category, value: num(e.committed), display: formatAmount(e.committed, e.currency) }))} />
+            <BarChart color={colors.danger} bars={x.expenses_by_category.filter((e) => e.currency === c).map((e) => ({ label: e.category, value: num(e.committed), display: formatAmount(e.committed, e.currency) }))} />
             {x.expenses_by_category.filter((e) => e.currency === c).map((e, i) => (
               <Muted key={i}>{e.category} : payé {formatAmount(e.paid, e.currency)} · reste {formatAmount(e.unpaid, e.currency)}</Muted>
             ))}

@@ -7,6 +7,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Field, ListItem, Muted, Screen, Subtitle, Tag, Toggle } from '../../../ui/components';
 import { formatDateTime } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 const ROLES = [{ code: 'proprietaire', label: 'Propriétaire' }, { code: 'administrateur', label: 'Administrateur' }, { code: 'responsable_financier', label: 'Responsable financier' }, { code: 'gestionnaire', label: 'Gestionnaire' }];
 
 /** Règles de sécurité de l'entreprise et accès de support (Prompt 14 §3, §7, §13). */

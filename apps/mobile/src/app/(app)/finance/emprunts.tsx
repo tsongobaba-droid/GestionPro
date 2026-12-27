@@ -9,6 +9,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Muted, Screen, Subtitle, Tag, Title } from '../../../ui/components';
 import { formatAmount, formatDate, parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /**
  * Emprunts et financements (Prompt 8 §10). Le capital reçu n'est pas un revenu ; un remboursement sépare
  * capital (diminue la dette) et intérêts/frais (charges financières). L'enregistrement d'un emprunt se fait en ligne.
@@ -132,7 +134,7 @@ export default function LoansScreen() {
           {can('finance.debts') && isOnline ? (
             <>
               <Field label="Motif d’annulation" value={reason} onChangeText={setReason} />
-              <Button label="Annuler l’emprunt" variant="secondary" onPress={() => void cancel(l)} />
+              <Button label="Annuler l’emprunt" confirm="Annuler cet emprunt ? L’historique est conservé." variant="secondary" onPress={() => void cancel(l)} />
             </>
           ) : null}
           <Button label="Fermer" variant="link" onPress={() => setOpen(null)} />

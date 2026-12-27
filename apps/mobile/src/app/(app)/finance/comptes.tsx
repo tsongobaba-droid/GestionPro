@@ -5,6 +5,8 @@ import { ACCOUNT_KIND_ICON, ACCOUNT_KIND_LABEL, ACCOUNT_KIND_PERMISSION, Balance
 import { Button, Card, Choice, ListItem, Muted, Screen, Tag, Title } from '../../../ui/components';
 import { formatAmount, formatDate } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Liste des caisses, comptes bancaires et comptes Mobile Money avec leur solde (Prompt 8 §2–§4). */
 export default function AccountsScreen() {
   const params = useLocalSearchParams<{ kind?: string }>();

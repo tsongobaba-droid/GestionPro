@@ -10,6 +10,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Muted, OnlineOnly, Screen, Stat, StatRow, Subtitle, Tag, Title } from '../../../ui/components';
 import { formatAmount, formatKg } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 const CRITERIA: Record<keyof typeof PERFORMANCE_WEIGHTS, string> = {
   volume: 'Volume', price: 'Respect des prix', quality: 'Qualité', delivery: 'Livraison au dépôt', expenses: 'Maîtrise des dépenses', justification: 'Justification des fonds',
 };

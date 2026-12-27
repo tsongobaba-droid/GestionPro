@@ -5,6 +5,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, Loading, OnlineOnly, Screen, Subtitle } from '../../../ui/components';
 import { formatKg } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 const CRIT = [{ value: 'kg', label: 'Kg' }, { value: 'avg_price', label: 'Prix d’achat' }, { value: 'yield_pct', label: 'Rendement' },
   { value: 'cost_per_dry_kg', label: 'Coût kg sec' }, { value: 'margin_per_kg', label: 'Marge / kg' }] as const;
 type Crit = (typeof CRIT)[number]['value'];

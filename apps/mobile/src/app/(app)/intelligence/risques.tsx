@@ -4,6 +4,8 @@ import { useActiveCompany } from '../../../auth/session-context';
 import { Availability, Chips, CURRENCIES, Explain, NumField, RiskCard, toNum, useForm, useIntelContext, type Cur } from '../../../intelligence/components';
 import { Card, Choice, Screen, Toggle } from '../../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Analyse des risques avant achat (Prompt 11 §4) — hors connexion ; un facteur sans donnée n'est pas évalué. */
 export default function RiskScreen() {
   const { active } = useActiveCompany();

@@ -14,6 +14,8 @@ import { Banner, Button, Card, Choice, Field, ListItem, Muted, Screen, Subtitle,
 import { formatAmount, formatDate, formatDateTime, parseAmount } from '../../ui/format';
 import type { ApprovalRow } from './index';
 
+export { ErrorScreen as ErrorBoundary } from '../../ui/error-screen';
+
 interface Zone { id: string; name: string; status: string }
 const POLICY_TEXT: Record<MaxPricePolicy, string> = {
   approval: 'Au-delà du prix maximal, l’achat nécessite une approbation exceptionnelle.',

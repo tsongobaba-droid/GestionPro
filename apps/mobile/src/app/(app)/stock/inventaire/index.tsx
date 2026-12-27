@@ -8,6 +8,8 @@ import { useSync } from '../../../../sync/sync-context';
 import { Banner, Button, Card, Field, ListItem, Muted, Screen, Subtitle, Tag } from '../../../../ui/components';
 import { formatDateTime, formatKg } from '../../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../../ui/error-screen';
+
 /** Inventaires physiques (Prompt 6 §5) : le stock n'est corrigé qu'après validation par un responsable. */
 export default function InventoriesScreen() {
   const { companyId, can } = useActiveCompany();

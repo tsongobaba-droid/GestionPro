@@ -10,6 +10,8 @@ import { memberName, useMembers } from '../../../team/types';
 import { Banner, Button, Card, Choice, Field, Muted, OnlineOnly, Screen, Subtitle, Title } from '../../../ui/components';
 import { parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Créer ou modifier une fiche employé. Un acheteur doit être relié à un compte (il saisit lui-même ses achats). */
 export default function EmployeeForm() {
   const { id } = useLocalSearchParams<{ id?: string }>();

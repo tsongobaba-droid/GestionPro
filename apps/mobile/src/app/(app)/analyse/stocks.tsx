@@ -4,6 +4,9 @@ import type { StockData } from '../../../analytics/types';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, ListItem, Loading, Muted, OnlineOnly, Screen, Stat, StatRow, Subtitle, Tag } from '../../../ui/components';
 import { formatAmount, formatDate, formatKg } from '../../../ui/format';
+import { colors } from '../../../ui/theme';
+
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
 
 const LOSS: Record<string, string> = { loss: 'Pertes déclarées', drying_loss: 'Pertes au séchage', transfer_gap: 'Écarts de transfert' };
 
@@ -48,7 +51,7 @@ export default function StockAnalysisScreen() {
           </Card>
           <Card>
             <Subtitle>Stock sec par qualité</Subtitle>
-            <BarChart color="#2E7D32" bars={x.by_quality.map((q) => ({ label: q.quality, value: num(q.kg), display: formatKg(q.kg) }))} />
+            <BarChart color={colors.green} bars={x.by_quality.map((q) => ({ label: q.quality, value: num(q.kg), display: formatKg(q.kg) }))} />
           </Card>
           <Card>
             <Subtitle>Lots secs en stock</Subtitle>

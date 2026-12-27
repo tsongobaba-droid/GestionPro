@@ -11,6 +11,8 @@ import { useSync } from '../../../../sync/sync-context';
 import { Banner, Button, Card, Field, Muted, Screen, Subtitle, Toggle } from '../../../../ui/components';
 import { formatAmount, parseAmount } from '../../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../../ui/error-screen';
+
 const EMPTY: Plan = {
   code: '', name: '', description: null, sort: 10, active: true, is_public: true, audience: 'all', max_users: null, max_depots: null, max_zones: null,
   max_purchases_month: null, features: null, excluded_features: [], conditions: null, support_level: 'standard', prices: [],

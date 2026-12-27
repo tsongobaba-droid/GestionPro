@@ -10,6 +10,8 @@ import { Banner, Button, Card, Field, ListItem, Loading, Muted, OnlineOnly, Scre
 import { formatDateTime } from '../../../ui/format';
 import { isPhoneLogin, displayIdentifier } from '@cacao/core';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface PendingInvitation { id: string; login_email: string; job_title: string | null; expires_at: string; roles: { name: string } | null }
 
 /** Liste des utilisateurs de l'entreprise (Prompt 3 §4). */

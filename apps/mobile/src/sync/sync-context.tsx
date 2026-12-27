@@ -33,6 +33,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const [lastLog, setLastLog] = useState<SyncLogEntry | null>(null);
   const [version, setVersion] = useState(0);
   const running = useRef(false);
+  const [again, setAgain] = useState(0);
+  const asked = useRef(false);
   const userId = session?.user.id ?? null;
 
   const refreshCount = useCallback(async () => {
@@ -41,11 +43,16 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   const sync = useCallback(
     async (trigger: 'auto' | 'manual') => {
-      if (running.current || !deviceId || !userId) return null;
+      if (!deviceId || !userId) return null;
+      if (running.current) {
+        // Demande arrivée pendant un envoi (entreprise tout juste connue, nouvelle saisie) : refaite juste après, jamais oubliée.
+        asked.current = true;
+        return null;
+      }
       running.current = true;
       setSyncing(true);
       try {
-        const log = await runSync(db, { deviceId, companyId: active?.company_id ?? null, permissions: active?.permissions ?? [], trigger });
+        const log = await runSync(db, { deviceId, userId, companyId: active?.company_id ?? null, permissions: active?.permissions ?? [], trigger, onPart: () => setVersion((v) => v + 1) });
         setLastLog(log);
         // Session fermée à distance ou code demandé : on le découvre aussi pendant une synchronisation.
         if (log.error && securityRefusal(log.error)) await refreshMemberships();
@@ -63,10 +70,20 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         setSyncing(false);
         await refreshCount();
         setVersion((v) => v + 1);
+        if (asked.current) {
+          asked.current = false;
+          setAgain((n) => n + 1);
+        }
       }
     },
     [db, deviceId, userId, active, refreshCount, refreshMemberships],
   );
+
+  useEffect(() => {
+    if (again > 0) void Promise.resolve().then(() => sync('auto'));
+    // Relance unique après une demande arrivée trop tôt.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [again]);
 
   const notifyChange = useCallback(() => {
     void refreshCount();

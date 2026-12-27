@@ -152,8 +152,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     getDeviceId(db, userId).then((id) => {
       if (alive) setDevice({ userId, id });
     });
-    // Chargement asynchrone (réseau puis cache local en cas d'échec).
-    void Promise.resolve().then(refreshMemberships);
+    // Téléphone partagé : les copies locales de la personne précédente sont effacées avant tout affichage.
+    // Chargement asynchrone ensuite (réseau puis cache local en cas d'échec).
+    void (async () => {
+      const previous = await kvGet<string | null>(db, KEYS.lastUser, null);
+      if (previous && previous !== userId) await wipeLocalData(db);
+      if (previous !== userId) await kvPut(db, KEYS.lastUser, userId);
+      if (alive) await refreshMemberships();
+    })();
     return () => {
       alive = false;
     };

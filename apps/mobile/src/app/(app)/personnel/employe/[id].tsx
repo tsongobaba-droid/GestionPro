@@ -12,6 +12,8 @@ import { useSync } from '../../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Muted, Screen, Subtitle, Tag, Title, Toggle } from '../../../../ui/components';
 import { formatAmount, formatDate, parseAmount } from '../../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../../ui/error-screen';
+
 /** Fiche employé : informations, statut ; pour un acheteur : zones, budget, fonds remis / rendus, argent à justifier. */
 export default function EmployeeDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();

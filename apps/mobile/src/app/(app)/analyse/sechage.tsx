@@ -5,6 +5,9 @@ import type { DryingData } from '../../../analytics/types';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, ListItem, Loading, Muted, OnlineOnly, Screen, Stat, StatRow, Subtitle } from '../../../ui/components';
 import { formatKg } from '../../../ui/format';
+import { colors } from '../../../ui/theme';
+
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
 
 const BY = [{ value: 'zone', label: 'Zone' }, { value: 'quality', label: 'Qualité' }, { value: 'method', label: 'Méthode' }, { value: 'depot', label: 'Dépôt' }, { value: 'month', label: 'Mois' }] as const;
 type By = (typeof BY)[number]['value'];
@@ -51,7 +54,7 @@ export default function DryingAnalysisScreen() {
           <Card>
             <Subtitle>Comparer le rendement par</Subtitle>
             <Chips value={by} onChange={setBy} options={BY} />
-            <BarChart color="#2E7D32" bars={(x.compare?.[by] ?? []).map((g) => ({ label: `${g.name} (${g.lots} lot(s))`, value: num(g.yield_pct), display: pct(g.yield_pct) }))} />
+            <BarChart color={colors.green} bars={(x.compare?.[by] ?? []).map((g) => ({ label: `${g.name} (${g.lots} lot(s))`, value: num(g.yield_pct), display: pct(g.yield_pct) }))} />
             <Note>Chaque groupe : Σ poids sec ÷ Σ poids humide. Un gros lot pèse plus qu’un petit.</Note>
           </Card>
           <Card>

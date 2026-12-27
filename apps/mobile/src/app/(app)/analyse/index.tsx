@@ -8,6 +8,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, Loading, Muted, OnlineOnly, Screen, Stat, StatRow, Tile, TileGrid } from '../../../ui/components';
 import { formatAmount, formatDateTime, formatKg } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 const go = (href: string) => () => router.push(href as Href);
 
 /** Tableau de bord général (Prompt 10 §1) : achats, séchage, stocks, ventes, finance et rentabilité de la période. */

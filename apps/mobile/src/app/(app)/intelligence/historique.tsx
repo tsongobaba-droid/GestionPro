@@ -15,6 +15,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Loading, Screen, Subtitle, Tag, Toggle } from '../../../ui/components';
 import { colors } from '../../../ui/theme';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface Accuracy {
   simulations: { id: string; number: string; purchase: string; currency: string; predicted_price: string | null; real_price: string | null; predicted_dry_kg: string | null;
     real_dry_kg: string | null; dry_gap_pct: string | null; predicted_cost_per_kg: string | null; real_cost_per_kg: string | null; status: 'pending' | 'compared' }[];

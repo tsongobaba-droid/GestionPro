@@ -8,6 +8,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, Choice, ListItem, Loading, Muted, OnlineOnly, Screen, Stat, StatRow, Subtitle, Title } from '../../../ui/components';
 import { formatAmount, formatKg, formatPrice } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface Dashboard {
   count: number; quantity_kg: string; pending_approval: number;
   by_currency: { currency: CurrencyCode; count: number; quantity_kg: string; total: string; paid: string; advance: string; balance: string; average_price: string | null }[];

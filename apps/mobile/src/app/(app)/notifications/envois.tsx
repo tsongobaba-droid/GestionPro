@@ -9,6 +9,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, Loading, Muted, OnlineOnly, Screen, Subtitle, Tag, Toggle } from '../../../ui/components';
 import { colors, spacing } from '../../../ui/theme';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface Delivery {
   id: string; channel: Channel; status: NotifDeliveryStatus; attempts: number; provider: string | null; error: string | null;
   next_attempt_at: string | null; sent_at: string | null; confirmed_at: string | null; created_at: string; title: string; recipient: string;

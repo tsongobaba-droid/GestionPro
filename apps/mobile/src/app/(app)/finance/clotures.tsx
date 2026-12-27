@@ -8,6 +8,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Field, ListItem, Muted, Screen, Subtitle, Tag, Title } from '../../../ui/components';
 import { formatAmount, formatDate } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /**
  * Clôtures de caisse (Prompt 8 §13) : solde théorique, solde compté, écart, justification, validateur.
  * À la validation, le serveur recalcule tout (opérations arrivées entre-temps comprises) ; une clôture validée est figée.

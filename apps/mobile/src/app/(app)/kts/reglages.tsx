@@ -6,6 +6,8 @@ import { rpc } from '../../../lib/api';
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Field, Muted, Screen, Subtitle, Toggle } from '../../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Essai, tolérance, coordonnées du vendeur (factures) et moyens de paiement (Prompt 13 §5, §6, §9, §11). */
 export default function KtsSettings() {
   const { isOnline } = useSync();

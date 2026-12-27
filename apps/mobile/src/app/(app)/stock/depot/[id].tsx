@@ -10,6 +10,8 @@ import { memberName, useMembers } from '../../../../team/types';
 import { Banner, Button, Card, Choice, Field, ListItem, Loading, Muted, Screen, Subtitle, Title } from '../../../../ui/components';
 import { formatDate, formatDateTime, formatKg } from '../../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../../ui/error-screen';
+
 interface Origin {
   purchase_id: string; number: string; purchased_at: string; supplier_name: string; supplier_code: string | null; zone_name: string | null;
   buyer_name: string | null; entered_kg: string; in_lots_kg: string; lots: string | null; quality: string | null;

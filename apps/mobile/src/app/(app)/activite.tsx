@@ -6,6 +6,8 @@ import { useRemote } from '../../lib/use-remote';
 import { Banner, Button, Card, ListItem, Loading, Muted, OnlineOnly, Screen, Title } from '../../ui/components';
 import { formatDateTime } from '../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../ui/error-screen';
+
 interface Activity {
   id: number; created_at: string; actor_id: string | null; actor_name: string | null; table_name: string;
   action: 'insert' | 'update' | 'delete' | 'login'; record_id: string; changed_fields: string[] | null; reason: string | null; device_id: string | null;

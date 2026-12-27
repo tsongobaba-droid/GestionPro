@@ -7,6 +7,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Loading, Muted, OnlineOnly, Screen, Subtitle, Tag } from '../../../ui/components';
 import { formatAmount, formatDate } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 function kpiValue(k: Pick<Kpi, 'unit' | 'currency'>, v: string | null) {
   if (v === null) return 'non disponible';
   if (k.unit === 'currency_per_kg') return `${formatAmount(v, k.currency)}/kg`;

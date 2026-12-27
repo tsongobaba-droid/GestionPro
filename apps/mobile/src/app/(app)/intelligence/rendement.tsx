@@ -6,6 +6,8 @@ import {
 } from '../../../intelligence/components';
 import { Banner, Button, Card, Screen, Subtitle, Toggle } from '../../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Calculateur de rendement (Prompt 11 §7) : A théorique, B corrigé par l'historique, C réel — hors connexion. */
 export default function YieldCalculator() {
   const { active } = useActiveCompany();

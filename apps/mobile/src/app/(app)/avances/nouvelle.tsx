@@ -9,6 +9,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, Muted, Screen, Title } from '../../../ui/components';
 import { parseAmount } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Enregistrement d'une avance (hors connexion possible). */
 export default function NewAdvanceScreen() {
   const params = useLocalSearchParams<{ supplier?: string }>();

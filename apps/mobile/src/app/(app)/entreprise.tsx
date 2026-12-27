@@ -11,6 +11,8 @@ import { useSync } from '../../sync/sync-context';
 import { Banner, Button, Card, Choice, Field, ListItem, Loading, Muted, OnlineOnly, Screen, Tag, Title } from '../../ui/components';
 import { formatDate } from '../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../ui/error-screen';
+
 interface Company {
   id: string; name: string; phone: string | null; email: string | null; address: string | null; city: string | null;
   country: string; manager_name: string | null; default_currency: 'USD' | 'CDF'; status: 'pending' | 'active' | 'suspended' | 'closed';

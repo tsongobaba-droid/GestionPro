@@ -5,6 +5,8 @@ import { amount, Availability, Chips, CURRENCIES, Explain, kgs, pcts, Row, unitP
 import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, Loading, OnlineOnly, Screen, Subtitle, Tag } from '../../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 interface SupplierStats {
   deliveries: number; kg: string; avg_price: string | null; avg_humidity: string | null; quality: { bonne: string; moyenne: string; mauvaise: string };
   active_weeks: number; period_weeks: number; advances_given: string; advances_settled: string; cancelled: number; delivery_gaps: number; gap_kg: string; last_delivery: string | null;

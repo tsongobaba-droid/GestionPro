@@ -13,6 +13,8 @@ import { Banner, Button, Card, Field, ListItem, Loading, Muted, Screen, Stat, St
 import { formatDate, formatDateTime, formatKg } from '../../../ui/format';
 import { CommentsCard } from '../../../notifications/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 const NEXT: { to: LotStatus; label: string; perm: string }[] = [
   { to: 'waiting', label: 'Mettre en attente de séchage', perm: 'drying.manage' },
   { to: 'preparation', label: 'Revenir en préparation', perm: 'drying.manage' },
@@ -108,7 +110,7 @@ export default function LotScreen() {
           <View key={a.id}>
             <ListItem title={`${a.purchase_number ?? 'Achat'} · ${a.supplier_name ?? '—'}${a.supplier_code ? ` (${a.supplier_code})` : ''}`}
                       subtitle={`${formatKg(a.quantity_kg)} apportés${a.purchase_net_kg ? ` sur ${formatKg(a.purchase_net_kg)}` : ''} · acheté le ${formatDate(a.purchased_at)}${a.humidity_pct ? ` · ${pct(a.humidity_pct)} à l’achat` : ''}${a.status === 'cancelled' ? ' · RETIRÉ' : ''}`}
-                      right={a.sync_state === 'local' ? <Tag label="Non synchronisé" tone="warning" />
+                      right={a.sync_state === 'local' ? <Tag label="Pas encore envoyé" tone="warning" />
                         : a.status === 'active' && lotAcceptsPurchases(lot.status) && can('drying.manage') && isOnline
                           ? <Button label="Retirer" variant="link" onPress={() => setRemoving({ id: a.id, reason: '' })} /> : undefined}
                       onPress={() => router.push({ pathname: '/achats/[id]', params: { id: a.purchase_id } })} />
@@ -146,7 +148,7 @@ export default function LotScreen() {
           {canTransition(lot.status, 'cancelled') && can('drying.manage') ? (
             <>
               <Field label="Motif d’annulation du lot" value={cancelReason} onChangeText={setCancelReason} />
-              <Button label="Annuler le lot (les achats redeviennent disponibles)" variant="link" disabled={cancelReason.trim().length < 3}
+              <Button label="Annuler le lot (les achats redeviennent disponibles)" confirm="Annuler ce lot ? Le cacao redevient disponible dans le stock." variant="link" disabled={cancelReason.trim().length < 3}
                       onPress={() => void changeStatus('cancelled', cancelReason)} />
             </>
           ) : null}

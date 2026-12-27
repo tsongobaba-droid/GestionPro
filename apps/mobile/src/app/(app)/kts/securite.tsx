@@ -9,6 +9,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Button, Card, Field, ListItem, Muted, Screen, Stat, StatRow, Subtitle, Tag } from '../../../ui/components';
 import { formatDateTime } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 type Tab = 'incidents' | 'requests' | 'backups' | 'events' | 'sessions' | 'tech' | 'support';
 const TABS: { value: Tab; label: string }[] = [
   { value: 'incidents', label: 'Incidents' }, { value: 'requests', label: 'Demandes' }, { value: 'backups', label: 'Sauvegardes' }, { value: 'events', label: 'Événements' },

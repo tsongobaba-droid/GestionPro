@@ -3,6 +3,8 @@ import { useActiveCompany } from '../../../auth/session-context';
 import { useBuyerSpace } from '../../../staff/components';
 import { Muted, Screen, Tile, TileGrid } from '../../../ui/components';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 /** Accueil Personnel et acheteurs (Prompt 9) : grandes tuiles selon les droits. */
 export default function StaffHome() {
   const { can } = useActiveCompany();

@@ -14,6 +14,8 @@ import { Banner, Button, Card, Choice, Field, ListItem, Muted, Screen, Subtitle,
 import { formatAmount, formatDate } from '../../../ui/format';
 import { spacing } from '../../../ui/theme';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 const TONE: Record<DisplayStatus, 'success' | 'warning' | 'danger' | 'info' | 'neutral'> = {
   trial: 'info', pending_payment: 'warning', active: 'success', expiring_soon: 'warning', grace: 'danger', expired: 'danger', suspended: 'danger', cancelled: 'neutral',
 };

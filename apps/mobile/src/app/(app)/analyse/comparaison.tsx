@@ -7,6 +7,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, Field, Loading, Muted, OnlineOnly, Screen, Subtitle } from '../../../ui/components';
 import { formatAmount, formatDate, formatKg } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 const MODES = [{ value: 'week', label: 'Semaine / précédente' }, { value: 'month', label: 'Mois / précédent' }, { value: 'year', label: 'Année / précédente' }, { value: 'custom', label: 'Deux périodes au choix' }] as const;
 type Mode = (typeof MODES)[number]['value'];
 const LABELS: Record<string, { label: string; unit: 'kg' | 'money' | 'price' | 'pct' | 'count' }> = {

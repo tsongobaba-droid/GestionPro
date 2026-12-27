@@ -10,6 +10,8 @@ import { useSync } from '../../../sync/sync-context';
 import { Banner, Card, Choice, Field, ListItem, Muted, OnlineOnly, Screen, Stat, StatRow, Subtitle, Tag, Title } from '../../../ui/components';
 import { formatAmount, formatKg } from '../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../ui/error-screen';
+
 type Amt = { currency: string; amount: string };
 interface Dashboard {
   active_buyers: number; active_employees: number; budgets: Amt[]; funds_remitted: Amt[]; purchases: (Amt & { kg: string })[];

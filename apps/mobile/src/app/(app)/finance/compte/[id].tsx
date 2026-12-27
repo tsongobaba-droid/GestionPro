@@ -12,6 +12,8 @@ import { useSync } from '../../../../sync/sync-context';
 import { Banner, Button, Card, Field, ListItem, Muted, Screen, Stat, StatRow, Subtitle, Tag, Title } from '../../../../ui/components';
 import { formatAmount, formatDate, formatDateTime, parseAmount } from '../../../../ui/format';
 
+export { ErrorScreen as ErrorBoundary } from '../../../../ui/error-screen';
+
 interface Journal {
   account: string; currency: string; from: string; to: string; opening: string; closing: string;
   rows: { id: string; moved_at: string; direction: 'in' | 'out'; amount: string; nature: string; number: string | null; label: string | null; conflict: boolean; balance: string }[];
