@@ -27,6 +27,16 @@ export default function AppLayout() {
     >
       <Stack.Screen name="index" options={{ title: 'CACAO PROFIT' }} />
       <Stack.Screen name="gestion" options={{ title: 'Gestion' }} />
+      <Stack.Screen name="abonnement/index" options={{ title: 'Abonnement' }} />
+      <Stack.Screen name="kts/index" options={{ title: 'KING TECH SOLUTIONS' }} />
+      <Stack.Screen name="kts/paiements" options={{ title: 'Paiements des abonnements' }} />
+      <Stack.Screen name="kts/clients" options={{ title: 'Clients' }} />
+      <Stack.Screen name="kts/client/[id]" options={{ title: 'Client' }} />
+      <Stack.Screen name="kts/formules" options={{ title: 'Formules et prix' }} />
+      <Stack.Screen name="kts/formule/[code]" options={{ title: 'Formule' }} />
+      <Stack.Screen name="kts/promotions" options={{ title: 'Promotions' }} />
+      <Stack.Screen name="kts/reglages" options={{ title: 'Réglages commerciaux' }} />
+      <Stack.Screen name="kts/journal" options={{ title: 'Journal' }} />
       <Stack.Screen name="notifications/index" options={{ title: 'Notifications' }} />
       <Stack.Screen name="notifications/[id]" options={{ title: 'Notification' }} />
       <Stack.Screen name="notifications/preferences" options={{ title: 'Mes préférences' }} />

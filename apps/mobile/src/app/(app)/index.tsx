@@ -109,7 +109,12 @@ export default function HomeScreen() {
         ) : null}
       </Card>
 
-      {!active.writable ? <Banner kind="warning">{tr.labels.readOnly}</Banner> : null}
+      {!active.writable ? (
+        <>
+          <Banner kind="warning">{tr.labels.readOnly}</Banner>
+          <Button label="💎 Voir mon abonnement" onPress={go('/abonnement')} />
+        </>
+      ) : null}
       {!isOnline ? <Banner kind="warning">{tr.sync.offlineHint}</Banner> : null}
       {criticalUnread ? (
         <Button label={`🚨 ${criticalUnread} alerte(s) critique(s) à lire`} onPress={go('/notifications')} />

@@ -1,5 +1,7 @@
 import { router, type Href } from 'expo-router';
 import { useActiveCompany } from '../../auth/session-context';
+import type { PlatformMe } from '../../billing/admin';
+import { useRpc } from '../../billing/components';
 import { t } from '../../i18n';
 import { Muted, Screen, Tile, TileGrid } from '../../ui/components';
 
@@ -7,6 +9,8 @@ import { Muted, Screen, Tile, TileGrid } from '../../ui/components';
 export default function GestionScreen() {
   const tr = t();
   const { can } = useActiveCompany();
+  // Visible seulement pour les administrateurs de KING TECH SOLUTIONS (le serveur revérifie chaque action).
+  const platform = useRpc<PlatformMe>('platform_me').data?.permissions ?? [];
   const go = (href: Href) => () => router.push(href);
   return (
     <Screen>
@@ -17,7 +21,9 @@ export default function GestionScreen() {
         {can('roles.manage') || can('permissions.manage') ? <Tile icon="🔐" label={tr.team.roles} hint="Qui peut faire quoi" onPress={go('/roles')} /> : null}
         {can('zones.manage') || can('depots.manage') ? <Tile icon="🗺️" label={tr.team.organisation} hint="Zones et dépôts" onPress={go('/organisation')} /> : null}
         {can('exchange_rates.manage') || can('finance.read') ? <Tile icon="💱" label={tr.home.rates} hint="USD ↔ FC" onPress={go('/taux')} /> : null}
+        <Tile icon="💎" label="Abonnement" hint="Formule, paiement, factures" tone="gold" onPress={go('/abonnement')} />
         <Tile icon="📜" label={tr.team.activity} hint="Historique des actions" onPress={go('/activite')} />
+        {platform.length ? <Tile icon="👑" label="KING TECH" hint="Clients, prix, paiements" tone="green" onPress={go('/kts')} /> : null}
       </TileGrid>
     </Screen>
   );

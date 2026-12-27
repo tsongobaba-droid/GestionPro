@@ -235,3 +235,22 @@ Tuile « 🔔 Notifications » sur l'accueil, avec le nombre de messages non lus
   - SMS, e-mail et WhatsApp sont prêts, mais **aucun prestataire n'est supposé**. Sans prestataire, l'envoi est noté « Échec : aucun prestataire configuré ».
   - Statuts possibles : en attente, envoyé, confirmé, échec, nouvelle tentative (5 essais espacés). Un envoi n'est jamais marqué « confirmé » sans confirmation du prestataire.
 - Tests : `supabase/tests/011_notifications.sql` (10 scénarios du cahier) et `packages/core/test/prompt12.test.ts`.
+
+## Abonnements, tarifs et paiements (Prompt 13)
+
+Deux espaces séparés : **Gestion → 💎 Abonnement** pour les clients, et **Gestion → 👑 KING TECH** pour les administrateurs de KING TECH SOLUTIONS (table `platform_admins`).
+
+- **Formules** Starter, Business et Premium (plus l'essai), modifiables sans toucher au code : prix en USD et en FC (mensuel, trimestriel, semestriel, annuel), limites, fonctionnalités, conditions. **Aucun prix n'est fourni par défaut** : tant qu'aucun prix n'est fixé, personne ne peut souscrire.
+- **Un abonnement par entreprise** (ou compte individuel). Les employés et acheteurs sont couverts et ne paient rien.
+- **Contrôle côté serveur** : `app.has_permission_for` vérifie le rôle **et** la formule ; des déclencheurs bloquent le dépassement des limites (utilisateurs, dépôts, zones, achats du mois) avec un message clair. Les limites et fonctionnalités modifiées s'appliquent tout de suite ; le **prix souscrit reste figé** (`billing_subscriptions`) et chaque changement de tarif est historisé.
+- **Paiements** : le client déclare son paiement (référence, preuve facultative) ; il reste « en attente » jusqu'à la vérification d'un administrateur. Une commande ne peut avoir qu'un paiement en cours, une référence ne sert qu'une fois, une confirmation n'agit qu'une fois, et personne ne confirme un paiement qu'il a déclaré lui-même.
+- **Renouvellement** payé à l'avance : l'échéance est prolongée, aucun jour perdu. Un changement de formule démarre une nouvelle période (les jours restants ne sont pas reportés).
+- **Échéances** (tâche pg_cron `cacao-billing-scan`, chaque heure) : actif ou essai → tolérance (7 jours par défaut) → consultation seule. **Aucune donnée n'est supprimée.**
+- **Promotions** : pourcentage ou montant fixe, dates, durées et formules concernées, maximum d'utilisations, premier abonnement seulement, une fois par client.
+- **Factures et reçus** numérotés (`FAC-2026-00001`, `REC-2026-00001`), en PDF, ni modifiables ni supprimables après émission.
+- **Tableau de bord** : encaissé (paiements confirmés), en attente et remboursé sont toujours séparés. MRR et ARR = prix souscrits des abonnements actifs, pas de l'argent encaissé. Taux de renouvellement = périodes payées échues et suivies d'une autre période payée ; taux de résiliation = périodes échues non renouvelées après la tolérance.
+- **Confidentialité** : KING TECH ne voit que les données commerciales. Aucune fonction ne lui ouvre les achats, stocks, ventes ou finances des clients.
+
+**Brancher un prestataire de paiement (non fait, rien n'est simulé).** Il faut un contrat avec le prestataire, ses clés (à placer dans les secrets Supabase, jamais dans le code) et sa documentation de notification. Une fonction serveur devra vérifier la signature du prestataire puis appeler `billing_provider_event` (réservée au serveur), qui recontrôle le montant et la devise. Le renouvellement automatique reste indisponible tant qu'aucun prestataire n'est actif.
+
+Tests : `supabase/tests/012_billing.sql` (les 16 contrôles demandés) et `packages/core/test/prompt13.test.ts`.

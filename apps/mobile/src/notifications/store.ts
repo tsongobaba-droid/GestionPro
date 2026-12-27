@@ -32,6 +32,7 @@ export const CATEGORY_ICON: Record<NotificationCategory, string> = {
 
 /** Écran de l'application correspondant à l'opération concernée (si l'utilisateur peut l'ouvrir). */
 export function refHref(refType: string | null, refId: string | null): string | null {
+  if (refType === 'subscription') return '/abonnement';
   if (!refType || !refId) return null;
   switch (refType) {
     case 'purchase': return `/achats/${refId}`;
